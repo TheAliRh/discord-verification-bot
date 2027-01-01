@@ -120,7 +120,8 @@ async def _assign_verified_role(
                 await member.remove_roles(unverified_role, reason="Passed verification")
             except discord.Forbidden:
                 logger.warning(
-                    "Verified role granted to %s in guild %s, but missing permission to remove Unverified role %s",
+                    "Verified role granted to %s in guild %s, but missing permission to remove "
+                    "Unverified role %s",
                     member,
                     guild.id,
                     unverified_role_id,
@@ -252,8 +253,8 @@ async def deny_verified(
                             reason=f"Exceeded max verification attempts ({max_attempts})"
                         )
                         final_reason = (
-                            f"{reason} You've reached the maximum of {max_attempts} failed attempts "
-                            "and have been removed from the server."
+                            f"{reason} You've reached the maximum of {max_attempts} failed "
+                            "attempts and have been removed from the server."
                         )
                         logger.warning(
                             "%s (%s) kicked from guild %s after exceeding max_attempts",
@@ -278,7 +279,8 @@ async def deny_verified(
                             f"⚠️ Missing permission to kick {member} after max attempts.",
                         )
                         final_reason = (
-                            f"{reason} You've reached the maximum of {max_attempts} failed attempts. "
+                            f"{reason} You've reached the maximum of {max_attempts} failed "
+                            "attempts. "
                             f"Try again in {cooldown_seconds} second(s)."
                         )
                 else:
