@@ -11,10 +11,11 @@ in a single write when "Save Setup" is pressed.
 from typing import Any
 
 import discord
-from settings import settings_manager
-from modules import MODULES
-from core.ui_base import BaseView, BaseModal
+
 from core.role_validation import validate_assignable_role
+from core.ui_base import BaseModal, BaseView
+from modules import MODULES
+from settings import settings_manager
 
 
 def _method_options() -> list[discord.SelectOption]:
@@ -80,9 +81,7 @@ class VerifiedRoleSelect(discord.ui.RoleSelect[Any]):
         role = self.values[0]
         rejection_reason = validate_assignable_role(interaction.guild, role)
         if rejection_reason is not None:
-            await interaction.response.send_message(
-                f"⚠️ {rejection_reason}", ephemeral=True
-            )
+            await interaction.response.send_message(f"⚠️ {rejection_reason}", ephemeral=True)
             return
         self.wizard_view.verified_role_id = role.id
         await interaction.response.edit_message(
@@ -111,9 +110,7 @@ class VerifyChannelSelect(discord.ui.ChannelSelect[Any]):
 class EditWelcomeMessageButton(discord.ui.Button[Any]):
     def __init__(self, wizard_view: "SetupView"):
         self.wizard_view = wizard_view
-        super().__init__(
-            label="Edit Welcome Message", style=discord.ButtonStyle.secondary, row=3
-        )
+        super().__init__(label="Edit Welcome Message", style=discord.ButtonStyle.secondary, row=3)
 
     async def callback(self, interaction: discord.Interaction) -> None:
         await interaction.response.send_modal(WelcomeMessageModal(self.wizard_view))
@@ -197,9 +194,7 @@ class SetupView(BaseView):
         self.add_item(CancelSetupButton(self))
 
     def build_embed(self, final: bool = False) -> discord.Embed:
-        embed = discord.Embed(
-            title="Verification configured" if final else "Verification setup"
-        )
+        embed = discord.Embed(title="Verification configured" if final else "Verification setup")
 
         module = MODULES.get(self.method)
         method_label = module.display_name if module else self.method
@@ -207,28 +202,18 @@ class SetupView(BaseView):
         embed.add_field(name="Method", value=method_label, inline=True)
         embed.add_field(
             name="Verified role",
-            value=(
-                f"<@&{self.verified_role_id}>" if self.verified_role_id else "*not set*"
-            ),
+            value=(f"<@&{self.verified_role_id}>" if self.verified_role_id else "*not set*"),
             inline=True,
         )
         embed.add_field(
             name="Verify channel",
-            value=(
-                f"<#{self.verify_channel_id}>"
-                if self.verify_channel_id
-                else "*not set*"
-            ),
+            value=(f"<#{self.verify_channel_id}>" if self.verify_channel_id else "*not set*"),
             inline=True,
         )
-        embed.add_field(
-            name="Welcome message", value=self.welcome_message, inline=False
-        )
+        embed.add_field(name="Welcome message", value=self.welcome_message, inline=False)
 
         if not final:
-            embed.set_footer(
-                text="Pick a method, role, and channel, then press Save Setup."
-            )
+            embed.set_footer(text="Pick a method, role, and channel, then press Save Setup.")
 
         return embed
 

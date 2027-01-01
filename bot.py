@@ -267,7 +267,9 @@ async def verify_set_role(interaction: discord.Interaction, role: discord.Role) 
 
     rejection_reason = validate_assignable_role(interaction.guild, role)
     if rejection_reason is not None:
-        await interaction.response.send_message(f"⚠️ {rejection_reason}", ephemeral=True)
+        await interaction.response.send_message(
+            f"⚠️ {rejection_reason}", ephemeral=True
+        )
         return
 
     await settings_manager.update(interaction.guild.id, {"verified_role_id": role.id})
@@ -290,7 +292,9 @@ async def verify_set_unverified_role(
 
     rejection_reason = validate_assignable_role(interaction.guild, role)
     if rejection_reason is not None:
-        await interaction.response.send_message(f"⚠️ {rejection_reason}", ephemeral=True)
+        await interaction.response.send_message(
+            f"⚠️ {rejection_reason}", ephemeral=True
+        )
         return
 
     await settings_manager.update(interaction.guild.id, {"unverified_role_id": role.id})

@@ -46,9 +46,7 @@ async def _log(guild: discord.Guild, settings: dict[str, Any], message: str) -> 
         )
 
 
-async def log_event(
-    guild: discord.Guild, settings: dict[str, Any], message: str
-) -> None:
+async def log_event(guild: discord.Guild, settings: dict[str, Any], message: str) -> None:
     """
     Public entry point for logging from outside this module - e.g. bot.py's
     on_member_join, which needs to record a join or a role-assignment
@@ -70,9 +68,7 @@ async def _assign_verified_role(
     unverified_role_id = settings.get("unverified_role_id")
 
     if verified_role_id is None:
-        logger.info(
-            "Guild %s has no verified_role_id configured; denying %s", guild.id, member
-        )
+        logger.info("Guild %s has no verified_role_id configured; denying %s", guild.id, member)
         return (
             False,
             "This server hasn't set a Verified role yet. Ask an admin to run /verify-set-role.",
@@ -142,9 +138,7 @@ async def _assign_verified_role(
     return True, "You're verified! Welcome to the server."
 
 
-async def grant_verified(
-    interaction: discord.Interaction, settings: dict[str, Any]
-) -> None:
+async def grant_verified(interaction: discord.Interaction, settings: dict[str, Any]) -> None:
     """Interaction-based entry point - used by button/captcha/email/phone modules."""
     guild = interaction.guild
 
@@ -227,9 +221,7 @@ async def deny_verified(
     if count_as_attempt and guild is not None:
         max_attempts: int = settings.get("max_attempts", 0)
         if max_attempts > 0:
-            attempt_count = attempt_tracker.record_failed_attempt(
-                guild.id, interaction.user.id
-            )
+            attempt_count = attempt_tracker.record_failed_attempt(guild.id, interaction.user.id)
             remaining = max_attempts - attempt_count
 
             if remaining > 0:
@@ -239,9 +231,7 @@ async def deny_verified(
                 )
             else:
                 cooldown_seconds: int = settings.get("cooldown_seconds", 30)
-                attempt_tracker.lock_out(
-                    guild.id, interaction.user.id, cooldown_seconds
-                )
+                attempt_tracker.lock_out(guild.id, interaction.user.id, cooldown_seconds)
                 logger.warning(
                     "%s (%s) hit max_attempts (%s) for verification in guild %s",
                     interaction.user,
@@ -299,6 +289,4 @@ async def deny_verified(
 
     await interaction.response.send_message(f"❌ {final_reason}", ephemeral=True)
     if guild is not None:
-        await _log(
-            guild, settings, f"❌ {interaction.user} failed verification: {reason}"
-        )
+        await _log(guild, settings, f"❌ {interaction.user} failed verification: {reason}")

@@ -42,15 +42,13 @@ exists specifically to protect people/systems OUTSIDE that guild's control,
 it must not depend on that guild's configuration at all.
 """
 
+import logging
 import os
 import time
-import logging
 
 logger = logging.getLogger(__name__)
 
-_LAST_ACTION: dict[str, float] = (
-    {}
-)  # key -> timestamp of the last acquired (reserved) action
+_LAST_ACTION: dict[str, float] = {}  # key -> timestamp of the last acquired (reserved) action
 
 
 def get_destination_cooldown_seconds() -> int:

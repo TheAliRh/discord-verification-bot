@@ -1,5 +1,5 @@
-from modules.registry import get_module, all_persistent_views, MODULES
 from modules.button import ButtonVerificationView
+from modules.registry import MODULES, all_persistent_views, get_module
 
 
 def test_all_six_methods_registered():
@@ -27,12 +27,8 @@ def test_get_module_logs_warning_on_fallback(caplog):
 
     with caplog.at_level(logging.WARNING, logger="modules.registry"):
         get_module("some_stale_removed_method")
-    assert any(
-        "some_stale_removed_method" in record.message for record in caplog.records
-    )
-    assert any(
-        "falling back to 'button'" in record.message for record in caplog.records
-    )
+    assert any("some_stale_removed_method" in record.message for record in caplog.records)
+    assert any("falling back to 'button'" in record.message for record in caplog.records)
 
 
 def test_all_persistent_views_returns_one_per_module():
@@ -46,9 +42,7 @@ def test_persistent_views_have_static_custom_ids():
     for view in views:
         for item in view.children:
             assert item.custom_id is not None
-            assert not item.custom_id.startswith(
-                "discord.py"
-            )  # not an auto-generated random id
+            assert not item.custom_id.startswith("discord.py")  # not an auto-generated random id
 
 
 def test_button_view_is_persistent():

@@ -17,8 +17,8 @@ Usage in a module's entry-point callback:
 from typing import Any
 
 import discord
-from . import service
-from . import attempt_tracker
+
+from . import attempt_tracker, service
 
 
 async def passes_prechecks(
@@ -78,9 +78,7 @@ def _account_age_days(user: discord.User | discord.Member) -> int:
     return (discord.utils.utcnow() - user.created_at).days
 
 
-def _passes_account_age(
-    interaction: discord.Interaction, guild_settings: dict[str, Any]
-) -> bool:
+def _passes_account_age(interaction: discord.Interaction, guild_settings: dict[str, Any]) -> bool:
     min_age_days: int = guild_settings.get("min_account_age_days", 0)
     if min_age_days <= 0:
         return True  # check disabled

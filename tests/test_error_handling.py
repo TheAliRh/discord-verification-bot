@@ -35,9 +35,7 @@ def _broken_execute_factory(error):
 # --- settings/manager.py: get() degrades gracefully on DB failure ---
 
 
-async def test_get_fails_closed_on_db_read_failure(
-    settings_manager_instance, monkeypatch
-):
+async def test_get_fails_closed_on_db_read_failure(settings_manager_instance, monkeypatch):
     monkeypatch.setattr(
         settings_manager_instance._db,
         "execute",
@@ -46,9 +44,7 @@ async def test_get_fails_closed_on_db_read_failure(
 
     settings = await settings_manager_instance.get(999)  # should not raise
     assert settings["enabled"] is False  # fails CLOSED, not just "defaults"
-    assert (
-        settings["method"] == "button"
-    )  # base is still DEFAULT_SETTINGS, just disabled
+    assert settings["method"] == "button"  # base is still DEFAULT_SETTINGS, just disabled
 
 
 async def test_get_fails_closed_on_corrupted_json(settings_manager_instance):
@@ -115,9 +111,7 @@ async def test_new_guild_with_no_row_still_gets_real_open_defaults(
     still get real, usable (enabled=True) defaults so the bot works out of
     the box, per the very first design goal from settings/defaults.py.
     """
-    settings = await settings_manager_instance.get(
-        888
-    )  # no row exists, no error either
+    settings = await settings_manager_instance.get(888)  # no row exists, no error either
     assert settings["enabled"] is True
     assert settings["method"] == "button"
 
@@ -140,15 +134,11 @@ async def test_update_raises_persistence_error_on_db_write_failure(
         await settings_manager_instance.update(1, {"method": "captcha"})
 
 
-async def test_update_failure_does_not_corrupt_the_cache(
-    settings_manager_instance, monkeypatch
-):
+async def test_update_failure_does_not_corrupt_the_cache(settings_manager_instance, monkeypatch):
     """A failed write must not update the in-memory cache - that would make it LOOK saved when it wasn't."""
     from settings.manager import SettingsPersistenceError
 
-    await settings_manager_instance.update(
-        1, {"method": "email"}
-    )  # succeeds normally first
+    await settings_manager_instance.update(1, {"method": "email"})  # succeeds normally first
 
     monkeypatch.setattr(
         settings_manager_instance._db,
@@ -184,6 +174,7 @@ async def test_reset_raises_persistence_error_on_db_write_failure(
 
 def test_setup_logging_falls_back_to_console_only_if_log_dir_fails(monkeypatch):
     import logging
+
     from core import logging_config
 
     class _FakeLogDir:
@@ -201,6 +192,7 @@ def test_setup_logging_falls_back_to_console_only_if_log_dir_fails(monkeypatch):
 
 def test_setup_logging_normally_has_two_handlers(tmp_path, monkeypatch):
     import logging
+
     from core import logging_config
 
     monkeypatch.setattr(logging_config, "LOG_DIR", tmp_path / "logs")
@@ -218,9 +210,11 @@ def test_setup_logging_normally_has_two_handlers(tmp_path, monkeypatch):
 async def test_oauth_callback_handles_unexpected_grant_failure(
     settings_manager_instance, monkeypatch
 ):
+    from unittest.mock import AsyncMock, patch
+
     import aiohttp
     from aiohttp import web
-    from unittest.mock import AsyncMock, patch
+
     import web.server as server_module
     from core.oauth_state import create_state
 
@@ -240,9 +234,7 @@ async def test_oauth_callback_handles_unexpected_grant_failure(
     try:
         state = create_state(guild_id=777, user_id=888)
         with (
-            patch.object(
-                server_module, "exchange_code_for_token", AsyncMock(return_value="tok")
-            ),
+            patch.object(server_module, "exchange_code_for_token", AsyncMock(return_value="tok")),
             patch.object(
                 server_module,
                 "fetch_discord_user",
@@ -269,7 +261,7 @@ async def test_fail_closed_settings_actually_block_verification_end_to_end(
     module goes through, since that's what actually matters.
     """
     from core.prechecks import passes_prechecks
-    from tests.conftest import FakeInteraction, FakeMember, FakeGuild
+    from tests.conftest import FakeGuild, FakeInteraction, FakeMember
 
     monkeypatch.setattr(
         settings_manager_instance._db,
@@ -279,9 +271,7 @@ async def test_fail_closed_settings_actually_block_verification_end_to_end(
 
     guild_settings = await settings_manager_instance.get(999)  # fails closed
 
-    interaction = FakeInteraction(
-        user=FakeMember(user_id=1), guild=FakeGuild(guild_id=999)
-    )
+    interaction = FakeInteraction(user=FakeMember(user_id=1), guild=FakeGuild(guild_id=999))
     result = await passes_prechecks(interaction, guild_settings)
 
     assert result is False

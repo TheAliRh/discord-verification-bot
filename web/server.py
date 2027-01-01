@@ -20,10 +20,10 @@ import logging
 import discord
 from aiohttp import web
 
-from settings import settings_manager
-from core.oauth_state import consume_state
-from core.discord_oauth import exchange_code_for_token, fetch_discord_user
 from core import service
+from core.discord_oauth import exchange_code_for_token, fetch_discord_user
+from core.oauth_state import consume_state
+from settings import settings_manager
 
 logger = logging.getLogger(__name__)
 

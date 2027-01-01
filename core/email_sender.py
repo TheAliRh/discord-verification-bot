@@ -28,16 +28,12 @@ class EmailNotConfigured(Exception):
 
 
 def is_configured() -> bool:
-    return all(
-        [os.getenv("SMTP_HOST"), os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD")]
-    )
+    return all([os.getenv("SMTP_HOST"), os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD")])
 
 
 async def send_verification_email(to_address: str, code: str, guild_name: str) -> None:
     if not is_configured():
-        raise EmailNotConfigured(
-            "SMTP_HOST / SMTP_USERNAME / SMTP_PASSWORD are not set in .env"
-        )
+        raise EmailNotConfigured("SMTP_HOST / SMTP_USERNAME / SMTP_PASSWORD are not set in .env")
 
     smtp_host = os.getenv("SMTP_HOST")
     smtp_username = os.getenv("SMTP_USERNAME")

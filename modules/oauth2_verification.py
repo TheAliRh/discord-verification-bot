@@ -19,10 +19,11 @@ happens over HTTP, outside of Discord's interaction system entirely.
 from typing import Any
 
 import discord
+
 from core.base import VerificationModule
-from core.prechecks import passes_prechecks
+from core.discord_oauth import OAuthNotConfigured, build_authorize_url, is_configured
 from core.oauth_state import create_state
-from core.discord_oauth import build_authorize_url, is_configured, OAuthNotConfigured
+from core.prechecks import passes_prechecks
 from core.ui_base import BaseView
 
 

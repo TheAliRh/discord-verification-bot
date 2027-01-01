@@ -10,13 +10,15 @@ code sits in plain text right on the form. See modules/image_captcha.py
 for a version that actually requires reading a distorted image.
 """
 
-import discord
 from typing import Any
-from core.base import VerificationModule
+
+import discord
+
 from core import service
+from core.base import VerificationModule
+from core.challenge_store import check_answer, generate_code, store_challenge
 from core.prechecks import passes_prechecks
-from core.challenge_store import generate_code, store_challenge, check_answer
-from core.ui_base import BaseView, BaseModal
+from core.ui_base import BaseModal, BaseView
 
 
 class CaptchaModal(BaseModal, title="Verification Captcha"):
@@ -41,9 +43,7 @@ class CaptchaModal(BaseModal, title="Verification Captcha"):
         if passed:
             await service.grant_verified(interaction, self.settings)
         else:
-            await service.deny_verified(
-                interaction, self.settings, reason or "Incorrect answer."
-            )
+            await service.deny_verified(interaction, self.settings, reason or "Incorrect answer.")
 
 
 class CaptchaButton(discord.ui.Button[Any]):

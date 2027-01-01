@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import pytest
 import discord
+import pytest
 
 # Make the project root importable regardless of where pytest is invoked from.
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -54,9 +54,7 @@ class FakeMember:
         self.id = user_id
         self.name = name
         self.roles = roles or []
-        self.created_at = discord.utils.utcnow() - datetime.timedelta(
-            days=created_days_ago
-        )
+        self.created_at = discord.utils.utcnow() - datetime.timedelta(days=created_days_ago)
         self.added_roles = []
         self.removed_roles = []
         self.dms_sent = []
@@ -68,17 +66,13 @@ class FakeMember:
 
     async def add_roles(self, role, reason=None):
         if self.add_roles_forbidden:
-            raise discord.Forbidden(
-                response=FakeHTTPResponse(), message="Cannot add role"
-            )
+            raise discord.Forbidden(response=FakeHTTPResponse(), message="Cannot add role")
         self.added_roles.append(role.id)
         self.roles.append(role)
 
     async def remove_roles(self, role, reason=None):
         if self.remove_roles_forbidden:
-            raise discord.Forbidden(
-                response=FakeHTTPResponse(), message="Cannot remove role"
-            )
+            raise discord.Forbidden(response=FakeHTTPResponse(), message="Cannot remove role")
         self.removed_roles.append(role.id)
         self.roles = [r for r in self.roles if r.id != role.id]
 
@@ -134,9 +128,7 @@ class FakeGuild:
     async def fetch_member(self, user_id):
         member = self.get_member(user_id)
         if member is None:
-            raise discord.NotFound(
-                response=FakeHTTPResponse(), message="Member not found"
-            )
+            raise discord.NotFound(response=FakeHTTPResponse(), message="Member not found")
         return member
 
 
@@ -218,7 +210,7 @@ def reset_in_memory_stores():
     between tests, one test's data can leak into another and cause
     order-dependent failures.
     """
-    from core import challenge_store, rate_limiter, oauth_state, attempt_tracker
+    from core import attempt_tracker, challenge_store, oauth_state, rate_limiter
 
     challenge_store._CHALLENGES.clear()
     rate_limiter._LAST_ACTION.clear()

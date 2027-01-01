@@ -9,10 +9,10 @@ directly here.
 """
 
 import discord
-from discord import app_commands
 import pytest
+from discord import app_commands
 
-from tests.conftest import FakeRole, FakeMember, FakeGuild
+from tests.conftest import FakeGuild, FakeMember, FakeRole
 
 
 @pytest.fixture
@@ -100,9 +100,7 @@ async def test_on_member_join_disabled_skips_everything(bot_module):
     unverified_role = FakeRole(500)
     guild = FakeGuild(guild_id=1005, roles=[unverified_role])
     await bot_module.settings_manager.init()
-    await bot_module.settings_manager.update(
-        1005, {"unverified_role_id": 500, "enabled": False}
-    )
+    await bot_module.settings_manager.update(1005, {"unverified_role_id": 500, "enabled": False})
 
     member = FakeMember(user_id=5)
     member.guild = guild
@@ -162,6 +160,7 @@ async def test_setup_hook_initializes_db_registers_views_and_syncs_commands(
     bot_module, monkeypatch
 ):
     from unittest.mock import AsyncMock
+
     from modules import MODULES
 
     fake_start_server = AsyncMock(return_value="fake-runner")
@@ -169,18 +168,12 @@ async def test_setup_hook_initializes_db_registers_views_and_syncs_commands(
     monkeypatch.setattr(bot_module.bot.tree, "sync", AsyncMock())
 
     add_view_calls = []
-    monkeypatch.setattr(
-        bot_module.bot, "add_view", lambda view: add_view_calls.append(view)
-    )
+    monkeypatch.setattr(bot_module.bot, "add_view", lambda view: add_view_calls.append(view))
 
     await bot_module.bot.setup_hook()
 
-    assert (
-        bot_module.settings_manager._db is not None
-    )  # real DB connection was actually opened
-    assert len(add_view_calls) == len(
-        MODULES
-    )  # one persistent view registered per module
+    assert bot_module.settings_manager._db is not None  # real DB connection was actually opened
+    assert len(add_view_calls) == len(MODULES)  # one persistent view registered per module
     bot_module.bot.tree.sync.assert_awaited_once()
     fake_start_server.assert_awaited_once()
 
@@ -198,9 +191,7 @@ async def test_on_ready_does_not_reinitialize_anything(bot_module, monkeypatch):
     monkeypatch.setattr(bot_module.settings_manager, "init", fake_init)
     monkeypatch.setattr(bot_module.bot.tree, "sync", AsyncMock())
     add_view_calls = []
-    monkeypatch.setattr(
-        bot_module.bot, "add_view", lambda view: add_view_calls.append(view)
-    )
+    monkeypatch.setattr(bot_module.bot, "add_view", lambda view: add_view_calls.append(view))
 
     # Simulate on_ready firing three times, as it could across reconnects
     await bot_module.bot.on_ready()
@@ -243,9 +234,7 @@ async def test_verify_post_uses_configured_channel_not_current_channel(bot_modul
     from tests.conftest import FakeGuild, FakeRole
 
     configured_channel = _FakeChannel(channel_id=555)
-    current_channel = _FakeChannel(
-        channel_id=999
-    )  # where the command was run - should NOT be used
+    current_channel = _FakeChannel(channel_id=999)  # where the command was run - should NOT be used
 
     guild = FakeGuild(guild_id=1, roles=[FakeRole(100)])
     guild.get_channel = lambda cid: configured_channel if cid == 555 else None
@@ -260,10 +249,7 @@ async def test_verify_post_uses_configured_channel_not_current_channel(bot_modul
 
     assert len(configured_channel.sent) == 1
     assert len(current_channel.sent) == 0
-    assert (
-        "555" in interaction.response.sent[0]
-        or "<#555>" in interaction.response.sent[0]
-    )
+    assert "555" in interaction.response.sent[0] or "<#555>" in interaction.response.sent[0]
 
 
 async def test_verify_post_refuses_when_configured_channel_deleted(bot_module):
@@ -371,9 +357,7 @@ async def test_verify_post_refuses_when_verification_disabled(bot_module):
     guild.get_channel = lambda cid: None
 
     await bot_module.settings_manager.init()
-    await bot_module.settings_manager.update(
-        5, {"verified_role_id": 100, "enabled": False}
-    )
+    await bot_module.settings_manager.update(5, {"verified_role_id": 100, "enabled": False})
 
     interaction = _make_command_interaction(guild, channel)
     await bot_module.verify_post.callback(interaction)
@@ -429,10 +413,7 @@ async def test_verify_set_channel_persists_the_channel(bot_module):
 
     saved = await bot_module.settings_manager.get(8)
     assert saved["verify_channel_id"] == 777
-    assert (
-        "777" in interaction.response.sent[0]
-        or channel.mention in interaction.response.sent[0]
-    )
+    assert "777" in interaction.response.sent[0] or channel.mention in interaction.response.sent[0]
 
 
 # --- /verify-set-role and /verify-set-unverified-role: previously had NO direct test coverage at all ---
@@ -485,6 +466,7 @@ async def test_verify_set_role_rejects_managed_role(bot_module):
 
 async def test_verify_set_role_rejects_role_bot_cannot_assign(bot_module):
     from types import SimpleNamespace
+
     from tests.conftest import FakeGuild, FakeRole
 
     guild = FakeGuild(guild_id=23)

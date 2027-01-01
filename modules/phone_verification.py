@@ -15,18 +15,19 @@ destination country. If unset, users get a clear "not available" message
 instead of a silent failure.
 """
 
-import re
 import logging
+import re
 from typing import Any
 
 import discord
-from core.base import VerificationModule
+
 from core import service
+from core.base import VerificationModule
+from core.challenge_store import check_answer, generate_code, store_challenge
 from core.prechecks import passes_prechecks
-from core.challenge_store import generate_code, store_challenge, check_answer
-from core.rate_limiter import try_acquire, release, get_destination_cooldown_seconds
-from core.sms_sender import send_verification_sms, SMSNotConfigured, SMSSendError
-from core.ui_base import BaseView, BaseModal
+from core.rate_limiter import get_destination_cooldown_seconds, release, try_acquire
+from core.sms_sender import SMSNotConfigured, SMSSendError, send_verification_sms
+from core.ui_base import BaseModal, BaseView
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +60,7 @@ class EnterPhoneCodeModal(BaseModal, title="Enter the code we texted you"):
         if passed:
             await service.grant_verified(interaction, self.settings)
         else:
-            await service.deny_verified(
-                interaction, self.settings, reason or "Incorrect answer."
-            )
+            await service.deny_verified(interaction, self.settings, reason or "Incorrect answer.")
 
 
 class EnterPhoneCodeButton(discord.ui.Button[Any]):

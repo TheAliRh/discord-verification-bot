@@ -13,15 +13,13 @@ max_attempts, locking the user out for cooldown_seconds once they hit it.
 
 import time
 
-_ATTEMPTS: dict[tuple[int, int], dict[str, float]] = (
-    {}
-)  # (guild_id, user_id) -> {count, locked_until}
+_ATTEMPTS: dict[
+    tuple[int, int], dict[str, float]
+] = {}  # (guild_id, user_id) -> {count, locked_until}
 
 
 def _entry(guild_id: int, user_id: int) -> dict[str, float]:
-    return _ATTEMPTS.setdefault(
-        (guild_id, user_id), {"count": 0.0, "locked_until": 0.0}
-    )
+    return _ATTEMPTS.setdefault((guild_id, user_id), {"count": 0.0, "locked_until": 0.0})
 
 
 def record_failed_attempt(guild_id: int, user_id: int) -> int:

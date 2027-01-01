@@ -1,6 +1,3 @@
-import pytest
-
-
 async def test_new_guild_gets_defaults(settings_manager_instance):
     settings = await settings_manager_instance.get(111)
     assert settings["method"] == "button"
@@ -57,7 +54,5 @@ async def test_cache_hit_returns_same_object_without_db_hit(settings_manager_ins
     first = await settings_manager_instance.get(333)
     # Corrupt the DB connection to prove the second get() doesn't touch it
     settings_manager_instance._db = None
-    second = await settings_manager_instance.get(
-        333
-    )  # should come from cache, not crash
+    second = await settings_manager_instance.get(333)  # should come from cache, not crash
     assert first == second

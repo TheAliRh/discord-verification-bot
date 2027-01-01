@@ -1,6 +1,5 @@
 from modules.captcha import CaptchaButton, CaptchaModal, CaptchaVerificationView
-from tests.conftest import FakeRole, FakeMember, FakeGuild, FakeInteraction
-
+from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
 
 DEFAULT_SETTINGS = {
     "verified_role_id": 100,
@@ -44,9 +43,7 @@ async def test_click_blocked_by_precheck_does_not_open_modal(monkeypatch):
     await button.callback(interaction)
 
     assert len(interaction.response.sent) == 1
-    assert not isinstance(
-        interaction.response.sent[0], CaptchaModal
-    )  # message, not a modal
+    assert not isinstance(interaction.response.sent[0], CaptchaModal)  # message, not a modal
 
 
 async def test_correct_code_grants_verification():
@@ -129,9 +126,7 @@ async def test_same_user_verifying_in_two_guilds_does_not_cross_contaminate(
     modal_b = interaction_b.response.sent[0]
     code_b = modal_b.answer.label.split(": ")[1]
 
-    assert (
-        code_a != code_b
-    )  # two independent codes were generated, not one overwriting the other
+    assert code_a != code_b  # two independent codes were generated, not one overwriting the other
 
     # Submitting Guild A's code in Guild B's modal must fail
     modal_b.answer._value = code_a

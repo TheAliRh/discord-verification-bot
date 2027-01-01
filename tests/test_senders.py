@@ -1,4 +1,5 @@
 import pytest
+
 from core import email_sender, sms_sender
 
 
@@ -9,9 +10,7 @@ async def test_email_not_configured_by_default(monkeypatch):
     assert email_sender.is_configured() is False
 
     with pytest.raises(email_sender.EmailNotConfigured):
-        await email_sender.send_verification_email(
-            "test@example.com", "ABC123", "Test Guild"
-        )
+        await email_sender.send_verification_email("test@example.com", "ABC123", "Test Guild")
 
 
 async def test_email_configured_when_all_vars_set(monkeypatch):

@@ -16,6 +16,7 @@ number capable of sending SMS in the destination country.
 """
 
 import os
+
 import aiohttp
 
 _TWILIO_API_URL = "https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
@@ -50,9 +51,7 @@ async def send_verification_sms(to_number: str, code: str, guild_name: str) -> N
     from_number = os.getenv("TWILIO_FROM_NUMBER")
     # is_configured() already confirmed these are non-None, but mypy can't
     # infer that from a separate function call - narrow explicitly.
-    assert (
-        account_sid is not None and auth_token is not None and from_number is not None
-    )
+    assert account_sid is not None and auth_token is not None and from_number is not None
 
     url = _TWILIO_API_URL.format(sid=account_sid)
     body = {

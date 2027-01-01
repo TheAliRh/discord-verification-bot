@@ -17,11 +17,14 @@ everywhere without repeating it in every file.
 
 import logging
 from typing import Any
+
 import discord
 
 logger = logging.getLogger(__name__)
 
-_GENERIC_MESSAGE = "Something went wrong. Please try again, or contact a server admin if this keeps happening."
+_GENERIC_MESSAGE = (
+    "Something went wrong. Please try again, or contact a server admin if this keeps happening."
+)
 
 
 async def _handle_component_error(
@@ -37,9 +40,7 @@ async def _handle_component_error(
     except discord.HTTPException:
         # Interaction token may have expired (>15 min since the original
         # interaction) - nothing more we can do at that point.
-        logger.warning(
-            "Could not deliver error message to user - interaction likely expired"
-        )
+        logger.warning("Could not deliver error message to user - interaction likely expired")
 
 
 class BaseView(discord.ui.View):

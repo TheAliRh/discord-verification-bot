@@ -1,16 +1,16 @@
 from types import SimpleNamespace
 
+from tests.conftest import FakeGuild, FakeInteraction, FakeRole
 from ui.setup_wizard import (
-    SetupView,
-    MethodSelect,
-    VerifiedRoleSelect,
-    VerifyChannelSelect,
+    CancelSetupButton,
     EditWelcomeMessageButton,
     FinishSetupButton,
-    CancelSetupButton,
+    MethodSelect,
+    SetupView,
+    VerifiedRoleSelect,
+    VerifyChannelSelect,
     WelcomeMessageModal,
 )
-from tests.conftest import FakeRole, FakeGuild, FakeInteraction
 
 
 def _guild_with_bot_role_above(top_role_id=999, manage_roles=True):
@@ -152,9 +152,7 @@ async def test_role_select_rejects_managed_role():
     select = next(c for c in view.children if isinstance(c, VerifiedRoleSelect))
 
     guild = _guild_with_bot_role_above(top_role_id=999)
-    managed_role = FakeRole(
-        50, managed=True
-    )  # well below the bot's role, but still managed
+    managed_role = FakeRole(50, managed=True)  # well below the bot's role, but still managed
     select._values = [managed_role]
     interaction = FakeInteraction(guild=guild)
 
@@ -233,16 +231,12 @@ async def test_finish_setup_requires_role_and_channel():
     assert "choose both" in interaction.response.sent[0].lower()
 
 
-async def test_finish_setup_saves_and_disables_view(
-    settings_manager_instance, monkeypatch
-):
+async def test_finish_setup_saves_and_disables_view(settings_manager_instance, monkeypatch):
     import ui.setup_wizard as wizard_module
 
     monkeypatch.setattr(wizard_module, "settings_manager", settings_manager_instance)
 
-    view = SetupView(
-        {"verified_role_id": 100, "verify_channel_id": 200, "method": "captcha"}
-    )
+    view = SetupView({"verified_role_id": 100, "verify_channel_id": 200, "method": "captcha"})
     button = next(c for c in view.children if isinstance(c, FinishSetupButton))
     interaction = FakeInteraction()
     interaction.guild_id = 777
@@ -259,9 +253,7 @@ async def test_finish_setup_saves_and_disables_view(
 # --- CancelSetupButton ---
 
 
-async def test_cancel_disables_view_without_saving(
-    settings_manager_instance, monkeypatch
-):
+async def test_cancel_disables_view_without_saving(settings_manager_instance, monkeypatch):
     import ui.setup_wizard as wizard_module
 
     monkeypatch.setattr(wizard_module, "settings_manager", settings_manager_instance)

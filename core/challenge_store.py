@@ -27,15 +27,13 @@ import string
 import time
 from typing import Any
 
-_CHALLENGES: dict[tuple[int, int, str], dict[str, Any]] = (
-    {}
-)  # (guild_id, user_id, method) -> {code, expires_at}
+_CHALLENGES: dict[
+    tuple[int, int, str], dict[str, Any]
+] = {}  # (guild_id, user_id, method) -> {code, expires_at}
 _DEFAULT_TTL_SECONDS = 300
 
 # Characters that are easy to confuse (0/O, 1/I) are excluded from every captcha variant.
-_SAFE_ALPHANUMERIC = "".join(
-    c for c in string.ascii_uppercase + string.digits if c not in "0O1I"
-)
+_SAFE_ALPHANUMERIC = "".join(c for c in string.ascii_uppercase + string.digits if c not in "0O1I")
 _SAFE_NUMERIC = "".join(c for c in string.digits if c not in "01")
 
 
@@ -65,9 +63,7 @@ def store_challenge(
     }
 
 
-def check_answer(
-    guild_id: int, user_id: int, method: str, answer: str
-) -> tuple[bool, str | None]:
+def check_answer(guild_id: int, user_id: int, method: str, answer: str) -> tuple[bool, str | None]:
     """
     Consumes the stored challenge (pass or fail) so each generated code is
     single-use - a fresh click of Verify is required to try again.

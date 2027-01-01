@@ -1,7 +1,5 @@
-from unittest.mock import patch
-
-from modules.button import VerifyButton, ButtonVerificationView
-from tests.conftest import FakeRole, FakeMember, FakeGuild, FakeInteraction
+from modules.button import ButtonVerificationView, VerifyButton
+from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
 
 
 async def test_click_grants_role_when_precheck_passes(monkeypatch):

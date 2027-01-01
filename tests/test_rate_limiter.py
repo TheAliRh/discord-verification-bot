@@ -1,6 +1,7 @@
 import asyncio
 import time
-from core.rate_limiter import try_acquire, release, get_destination_cooldown_seconds
+
+from core.rate_limiter import get_destination_cooldown_seconds, release, try_acquire
 
 
 def test_first_check_is_acquired():
@@ -103,9 +104,7 @@ async def test_two_concurrent_requests_for_the_same_key_only_one_succeeds():
     results = []
 
     async def attempt():
-        await asyncio.sleep(
-            0
-        )  # yield control once, so both tasks are genuinely interleaved
+        await asyncio.sleep(0)  # yield control once, so both tasks are genuinely interleaved
         acquired, _ = try_acquire("shared-key", cooldown_seconds=60)
         results.append(acquired)
 

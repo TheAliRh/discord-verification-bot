@@ -1,6 +1,5 @@
-import discord
 from core import service
-from tests.conftest import FakeRole, FakeMember, FakeGuild, FakeInteraction
+from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
 
 
 async def test_grant_verified_success_swaps_roles():
@@ -10,9 +9,7 @@ async def test_grant_verified_success_swaps_roles():
     member = FakeMember(user_id=1, roles=[unverified_role])
     interaction = FakeInteraction(user=member, guild=guild)
 
-    await service.grant_verified(
-        interaction, {"verified_role_id": 100, "unverified_role_id": 200}
-    )
+    await service.grant_verified(interaction, {"verified_role_id": 100, "unverified_role_id": 200})
 
     assert 100 in member.added_roles
     assert 200 in member.removed_roles
@@ -37,15 +34,11 @@ async def test_verification_still_succeeds_if_removing_unverified_role_fails():
     member.remove_roles_forbidden = True
     interaction = FakeInteraction(user=member, guild=guild)
 
-    await service.grant_verified(
-        interaction, {"verified_role_id": 100, "unverified_role_id": 200}
-    )
+    await service.grant_verified(interaction, {"verified_role_id": 100, "unverified_role_id": 200})
 
     assert 100 in member.added_roles  # the important part actually happened
     assert 200 not in member.removed_roles  # the removal genuinely failed
-    assert interaction.response.sent[0].startswith(
-        "✅"
-    )  # reported as SUCCESS, not failure
+    assert interaction.response.sent[0].startswith("✅")  # reported as SUCCESS, not failure
     assert "You're verified" in interaction.response.sent[0]
 
 
@@ -66,7 +59,7 @@ async def test_verification_fails_if_adding_verified_role_fails():
 
 async def test_attempts_are_reset_even_if_unverified_role_removal_fails():
     """The user genuinely passed, so their attempt counter must still reset - not skipped due to the cleanup failure."""
-    from core.attempt_tracker import record_failed_attempt, get_failed_attempts
+    from core.attempt_tracker import get_failed_attempts, record_failed_attempt
 
     verified_role = FakeRole(100)
     unverified_role = FakeRole(200)
@@ -78,9 +71,7 @@ async def test_attempts_are_reset_even_if_unverified_role_removal_fails():
     record_failed_attempt(guild.id, member.id)
     assert get_failed_attempts(guild.id, member.id) == 1
 
-    await service.grant_verified(
-        interaction, {"verified_role_id": 100, "unverified_role_id": 200}
-    )
+    await service.grant_verified(interaction, {"verified_role_id": 100, "unverified_role_id": 200})
 
     assert get_failed_attempts(guild.id, member.id) == 0
 
@@ -91,9 +82,7 @@ async def test_grant_verified_by_id_also_succeeds_if_unverified_removal_fails():
     unverified_role = FakeRole(200)
     member = FakeMember(user_id=1, roles=[unverified_role])
     member.remove_roles_forbidden = True
-    guild = FakeGuild(
-        guild_id=999, roles=[verified_role, unverified_role], member=member
-    )
+    guild = FakeGuild(guild_id=999, roles=[verified_role, unverified_role], member=member)
 
     class FakeBot:
         def get_guild(self, gid):
@@ -139,9 +128,7 @@ async def test_grant_verified_by_id_matches_interaction_path():
     verified_role = FakeRole(100)
     unverified_role = FakeRole(200)
     member = FakeMember(user_id=1, roles=[unverified_role])
-    guild = FakeGuild(
-        guild_id=999, roles=[verified_role, unverified_role], member=member
-    )
+    guild = FakeGuild(guild_id=999, roles=[verified_role, unverified_role], member=member)
 
     class FakeBot:
         def get_guild(self, gid):
@@ -226,8 +213,8 @@ async def test_deny_verified_locks_out_after_max_attempts_reached():
 
 
 async def test_locked_out_user_is_blocked_by_prechecks_before_a_new_attempt():
-    from core.prechecks import passes_prechecks
     from core.attempt_tracker import lock_out
+    from core.prechecks import passes_prechecks
 
     member = FakeMember(user_id=1)
     guild = FakeGuild(guild_id=1)
@@ -238,15 +225,13 @@ async def test_locked_out_user_is_blocked_by_prechecks_before_a_new_attempt():
 
     assert result is False
     assert "Too many failed attempts" in interaction.response.sent[0]
-    assert (
-        "Click Verify to try again" not in interaction.response.sent[0]
-    )  # suggest_retry=False
+    assert "Click Verify to try again" not in interaction.response.sent[0]  # suggest_retry=False
 
 
 async def test_lockout_notice_does_not_double_count_as_an_attempt():
     """Being told 'you're locked out' must not itself consume another attempt."""
+    from core.attempt_tracker import get_failed_attempts, lock_out
     from core.prechecks import passes_prechecks
-    from core.attempt_tracker import lock_out, get_failed_attempts
 
     member = FakeMember(user_id=1)
     guild = FakeGuild(guild_id=1)
@@ -260,8 +245,8 @@ async def test_lockout_notice_does_not_double_count_as_an_attempt():
 
 
 async def test_account_age_rejection_does_not_count_toward_max_attempts():
-    from core.prechecks import passes_prechecks
     from core.attempt_tracker import get_failed_attempts
+    from core.prechecks import passes_prechecks
 
     member = FakeMember(user_id=1, created_days_ago=1)
     guild = FakeGuild(guild_id=1)
@@ -270,9 +255,7 @@ async def test_account_age_rejection_does_not_count_toward_max_attempts():
 
     await passes_prechecks(interaction, settings)
 
-    assert (
-        get_failed_attempts(1, 1) == 0
-    )  # account-age rejection is not a "wrong guess"
+    assert get_failed_attempts(1, 1) == 0  # account-age rejection is not a "wrong guess"
 
 
 async def test_kick_on_fail_kicks_member_after_max_attempts():
@@ -315,7 +298,7 @@ async def test_kick_forbidden_falls_back_gracefully():
 
 
 async def test_successful_verification_resets_attempt_count():
-    from core.attempt_tracker import record_failed_attempt, get_failed_attempts
+    from core.attempt_tracker import get_failed_attempts, record_failed_attempt
 
     verified_role = FakeRole(100)
     guild = FakeGuild(roles=[verified_role])
