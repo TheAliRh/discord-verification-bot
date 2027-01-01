@@ -10,7 +10,8 @@ DEFAULT_SETTINGS = {
     "method": "button",  # "button" | "captcha" | "math" | "email" | "phone" | "oauth2"
     "checks": [],  # extra stacked checks, e.g. ["min_account_age"]
     "unverified_role_id": None,  # None = no role gating before verification
-    "verified_role_id": None,  # None = must be set by the server owner before verification does anything useful
+    # None = must be set by the server owner before verification does anything useful
+    "verified_role_id": None,
     "verify_channel_id": None,  # None = bot will DM the user instead
     "min_account_age_days": 0,  # 0 = disabled
     "max_attempts": 3,
