@@ -19,7 +19,9 @@ class FakeBot:
 
 @pytest.fixture
 async def running_server(settings_manager_instance, monkeypatch):
-    """Starts a real local server on a fixed test port, backed by a real (throwaway) SettingsManager."""
+    """Starts a real local server on a fixed test port, backed by a real (throwaway)
+    SettingsManager.
+    """
     import settings as settings_pkg
 
     monkeypatch.setattr(settings_pkg, "settings_manager", settings_manager_instance)

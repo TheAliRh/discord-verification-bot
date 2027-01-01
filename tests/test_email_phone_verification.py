@@ -453,7 +453,9 @@ async def test_phone_different_numbers_are_independent():
 
 
 async def test_destination_limit_does_not_apply_when_send_fails():
-    """A failed send must not poison the destination bucket either - same principle as the per-user fix."""
+    """A failed send must not poison the destination bucket either - same principle as the per-user
+    fix.
+    """
     settings = {"method_settings": {"email": {"length": 6, "cooldown_seconds": 60}}}
 
     with patch.object(
@@ -556,7 +558,9 @@ async def test_email_reply_goes_through_followup_not_initial_response():
 
 
 async def test_email_still_works_correctly_when_the_send_is_genuinely_slow():
-    """Simulates a slow (but eventually successful) SMTP call - deferring must make this a non-issue."""
+    """Simulates a slow (but eventually successful) SMTP call - deferring must make this a
+    non-issue.
+    """
     import asyncio
 
     settings = {"method_settings": {"email": {"length": 6, "cooldown_seconds": 60}}}

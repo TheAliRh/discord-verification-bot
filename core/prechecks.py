@@ -39,7 +39,8 @@ async def passes_prechecks(
         await service.deny_verified(
             interaction,
             guild_settings,
-            "Verification is currently turned off on this server. Contact a staff member if you need access.",
+            "Verification is currently turned off on this server. Contact a staff member if you "
+            "need access.",
             count_as_attempt=False,  # not a wrong guess, verification isn't even running
             suggest_retry=False,  # retrying won't help until an admin re-enables it
         )
@@ -55,7 +56,8 @@ async def passes_prechecks(
                 guild_settings,
                 f"Too many failed attempts. Try again in {int(remaining_seconds) + 1} second(s).",
                 count_as_attempt=False,  # already locked out - don't double-penalize
-                suggest_retry=False,  # retrying right now won't work, the message already says when it will
+                # retrying right now won't work, the message already says when it will
+                suggest_retry=False,
             )
             return False
 

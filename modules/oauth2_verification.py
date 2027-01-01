@@ -61,7 +61,8 @@ class OAuth2VerifyButton(discord.ui.Button[Any]):
 
         if not is_configured():
             await interaction.response.send_message(
-                "OAuth2 verification isn't fully set up on this bot yet. Ask an admin to configure it, "
+                "OAuth2 verification isn't fully set up on this bot yet. Ask an admin to "
+                "configure it, "
                 "or try a different verification method.",
                 ephemeral=True,
             )

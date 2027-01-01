@@ -117,7 +117,8 @@ class PhoneNumberModal(BaseModal, title="Verify by Phone"):
         acquired, retry_after = try_acquire(rate_limit_key, cooldown_seconds)
         if not acquired:
             await interaction.followup.send(
-                f"Please wait {int(retry_after) + 1} more second(s) before requesting another code.",
+                f"Please wait {int(retry_after) + 1} more second(s) before requesting another "
+                f"code.",
                 ephemeral=True,
             )
             return
@@ -138,7 +139,8 @@ class PhoneNumberModal(BaseModal, title="Verify by Phone"):
             release(rate_limit_key)
             await interaction.followup.send(
                 "That phone number was used very recently for another verification attempt. "
-                f"Please wait {int(destination_retry_after) + 1} more second(s), or use a different number.",
+                f"Please wait {int(destination_retry_after) + 1} more second(s), or use a "
+                f"different number.",
                 ephemeral=True,
             )
             return

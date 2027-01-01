@@ -58,7 +58,9 @@ async def test_verification_fails_if_adding_verified_role_fails():
 
 
 async def test_attempts_are_reset_even_if_unverified_role_removal_fails():
-    """The user genuinely passed, so their attempt counter must still reset - not skipped due to the cleanup failure."""
+    """The user genuinely passed, so their attempt counter must still reset - not skipped due to
+    the cleanup failure.
+    """
     from core.attempt_tracker import get_failed_attempts, record_failed_attempt
 
     verified_role = FakeRole(100)
@@ -77,7 +79,9 @@ async def test_attempts_are_reset_even_if_unverified_role_removal_fails():
 
 
 async def test_grant_verified_by_id_also_succeeds_if_unverified_removal_fails():
-    """Same fix applies to the OAuth2/HTTP path, which shares _assign_verified_role with the interaction path."""
+    """Same fix applies to the OAuth2/HTTP path, which shares _assign_verified_role with the
+    interaction path.
+    """
     verified_role = FakeRole(100)
     unverified_role = FakeRole(200)
     member = FakeMember(user_id=1, roles=[unverified_role])

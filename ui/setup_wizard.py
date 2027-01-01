@@ -149,7 +149,10 @@ class FinishSetupButton(discord.ui.Button[Any]):
         wizard.stop()
 
         await interaction.response.edit_message(
-            content="✅ Verification configured! Run `/verify-post` in the channel you chose to publish the message.",
+            content=(
+                "✅ Verification configured! Run `/verify-post` in the channel you chose "
+                "to publish the message."
+            ),
             embed=wizard.build_embed(final=True),
             view=wizard,
         )

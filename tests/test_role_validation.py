@@ -53,7 +53,9 @@ def test_role_at_or_above_bots_top_role_is_rejected():
 
 
 def test_managed_role_rejected_even_if_hierarchy_and_permission_are_fine():
-    """Managed status must be checked independently - being below the bot's role doesn't make it assignable."""
+    """Managed status must be checked independently - being below the bot's role doesn't make it
+    assignable.
+    """
     guild = FakeGuild()  # bot has manage_roles and a very high top_role
     managed_role = FakeRole(1, managed=True)  # well below the bot's role, but still managed
     reason = validate_assignable_role(guild, managed_role)
@@ -62,7 +64,9 @@ def test_managed_role_rejected_even_if_hierarchy_and_permission_are_fine():
 
 
 def test_everyone_rejected_even_if_it_would_otherwise_pass_hierarchy():
-    """@everyone always has the lowest position, so this also confirms is_default() is checked, not just position."""
+    """@everyone always has the lowest position, so this also confirms is_default() is checked, not
+    just position.
+    """
     guild = FakeGuild()
     everyone_role = FakeRole(guild.id, is_default=True)
     reason = validate_assignable_role(guild, everyone_role)

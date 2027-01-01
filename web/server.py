@@ -89,7 +89,8 @@ async def oauth_callback(request: web.Request) -> web.Response:
         )
         return _html(
             "Account mismatch",
-            "You authorized with a different Discord account than the one that started verification.",
+            "You authorized with a different Discord account than the one that started "
+            "verification.",
             status=403,
         )
 
