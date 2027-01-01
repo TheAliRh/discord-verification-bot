@@ -21,8 +21,26 @@ load_dotenv()
 setup_logging()
 logger = logging.getLogger(__name__)
 
+
+def get_oauth_server_port() -> int:
+    """Read OAUTH_SERVER_PORT, exiting with a clear message if it isn't a valid TCP port."""
+    raw_port = os.getenv("OAUTH_SERVER_PORT", "8080")
+
+    try:
+        port = int(raw_port)
+    except ValueError:
+        raise SystemExit(
+            "Invalid OAUTH_SERVER_PORT: must be an integer between 1 and 65535."
+        ) from None
+
+    if not 1 <= port <= 65535:
+        raise SystemExit("Invalid OAUTH_SERVER_PORT: must be between 1 and 65535.")
+
+    return port
+
+
 TOKEN = os.getenv("DISCORD_TOKEN")
-OAUTH_SERVER_PORT = int(os.getenv("OAUTH_SERVER_PORT", "8080"))
+OAUTH_SERVER_PORT = get_oauth_server_port()
 
 intents = discord.Intents.default()
 intents.members = True  # required to detect joins later - enable in Dev Portal too
