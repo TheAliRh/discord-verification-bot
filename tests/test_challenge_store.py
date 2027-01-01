@@ -1,10 +1,11 @@
 import time
+
 from core.challenge_store import (
-    generate_code,
-    store_challenge,
-    check_answer,
     _SAFE_ALPHANUMERIC,
     _SAFE_NUMERIC,
+    check_answer,
+    generate_code,
+    store_challenge,
 )
 
 
@@ -33,13 +34,12 @@ def test_generate_code_uses_secrets_not_random():
     """
     import secrets as secrets_module
     from unittest.mock import patch
+
     import core.challenge_store as challenge_store_module
 
     assert challenge_store_module.secrets is secrets_module
 
-    with patch(
-        "core.challenge_store.secrets.choice", wraps=secrets_module.choice
-    ) as spy:
+    with patch("core.challenge_store.secrets.choice", wraps=secrets_module.choice) as spy:
         code = generate_code(6, "alphanumeric")
 
     assert spy.call_count == 6  # one secrets.choice() call per character
@@ -69,9 +69,7 @@ def test_wrong_answer_fails_with_reason():
 def test_challenge_is_single_use():
     store_challenge(guild_id=100, user_id=1, method="captcha", code="ABC234")
     check_answer(100, 1, "captcha", "ABC234")  # first use consumes it
-    passed, reason = check_answer(
-        100, 1, "captcha", "ABC234"
-    )  # second attempt with same code
+    passed, reason = check_answer(100, 1, "captcha", "ABC234")  # second attempt with same code
     assert passed is False
     assert reason is not None
 
@@ -83,9 +81,7 @@ def test_no_challenge_stored_fails_cleanly():
 
 
 def test_expired_challenge_fails():
-    store_challenge(
-        guild_id=100, user_id=1, method="captcha", code="ABC234", ttl_seconds=0
-    )
+    store_challenge(guild_id=100, user_id=1, method="captcha", code="ABC234", ttl_seconds=0)
     time.sleep(0.01)
     passed, reason = check_answer(100, 1, "captcha", "ABC234")
     assert passed is False
@@ -97,9 +93,7 @@ def test_different_users_have_independent_challenges():
     store_challenge(guild_id=100, user_id=1, method="captcha", code="AAA111")
     store_challenge(guild_id=100, user_id=2, method="captcha", code="BBB222")
 
-    passed1, _ = check_answer(
-        100, 1, "captcha", "BBB222"
-    )  # user 1 guessing user 2's code
+    passed1, _ = check_answer(100, 1, "captcha", "BBB222")  # user 1 guessing user 2's code
     assert passed1 is False
 
     passed2, _ = check_answer(100, 2, "captcha", "BBB222")
@@ -142,9 +136,7 @@ def test_completing_one_guilds_challenge_does_not_consume_the_others():
     store_challenge(guild_id=100, user_id=1, method="captcha", code="CODEA")
     store_challenge(guild_id=200, user_id=1, method="captcha", code="CODEB")
 
-    check_answer(
-        100, 1, "captcha", "CODEA"
-    )  # completes and consumes Guild A's challenge only
+    check_answer(100, 1, "captcha", "CODEA")  # completes and consumes Guild A's challenge only
 
     passed_b, _ = check_answer(200, 1, "captcha", "CODEB")
     assert passed_b is True

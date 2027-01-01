@@ -1,5 +1,6 @@
 import discord
-from core.ui_base import BaseView, BaseModal
+
+from core.ui_base import BaseModal, BaseView
 from tests.conftest import FakeInteraction
 
 

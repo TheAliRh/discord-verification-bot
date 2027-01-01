@@ -1,12 +1,12 @@
 from unittest.mock import AsyncMock, patch
 
 import aiohttp
-from aiohttp import web
 import pytest
+from aiohttp import web
 
 import web.server as server_module
 from core.oauth_state import create_state
-from tests.conftest import FakeRole, FakeMember, FakeGuild
+from tests.conftest import FakeGuild, FakeMember, FakeRole
 
 
 class FakeBot:
@@ -53,9 +53,7 @@ async def test_missing_code_and_state_returns_400(running_server):
 async def test_invalid_state_token_returns_400(running_server):
     base_url, _ = running_server
     async with aiohttp.ClientSession() as client:
-        async with client.get(
-            f"{base_url}/oauth/callback?code=abc&state=bogus"
-        ) as resp:
+        async with client.get(f"{base_url}/oauth/callback?code=abc&state=bogus") as resp:
             assert resp.status == 400
             text = await resp.text()
             assert "expired" in text.lower()

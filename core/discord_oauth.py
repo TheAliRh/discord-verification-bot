@@ -31,13 +31,9 @@ def is_configured() -> bool:
 
 def build_authorize_url(state: str) -> str:
     if not is_configured():
-        raise OAuthNotConfigured(
-            "DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET are not set in .env"
-        )
+        raise OAuthNotConfigured("DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET are not set in .env")
 
-    redirect_uri = os.getenv(
-        "OAUTH_REDIRECT_URI", "http://localhost:8080/oauth/callback"
-    )
+    redirect_uri = os.getenv("OAUTH_REDIRECT_URI", "http://localhost:8080/oauth/callback")
     params = {
         "client_id": os.getenv("DISCORD_CLIENT_ID"),
         "redirect_uri": redirect_uri,
@@ -50,9 +46,7 @@ def build_authorize_url(state: str) -> str:
 
 
 async def exchange_code_for_token(code: str) -> str:
-    redirect_uri = os.getenv(
-        "OAUTH_REDIRECT_URI", "http://localhost:8080/oauth/callback"
-    )
+    redirect_uri = os.getenv("OAUTH_REDIRECT_URI", "http://localhost:8080/oauth/callback")
     data = {
         "client_id": os.getenv("DISCORD_CLIENT_ID"),
         "client_secret": os.getenv("DISCORD_CLIENT_SECRET"),

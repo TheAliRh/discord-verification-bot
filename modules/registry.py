@@ -11,12 +11,13 @@ import logging
 import discord
 
 from core.base import VerificationModule
+
 from .button import ButtonVerification
 from .captcha import CaptchaVerification
-from .image_captcha import ImageCaptchaVerification
 from .email_verification import EmailVerification
-from .phone_verification import PhoneVerification
+from .image_captcha import ImageCaptchaVerification
 from .oauth2_verification import OAuth2Verification
+from .phone_verification import PhoneVerification
 
 logger = logging.getLogger(__name__)
 

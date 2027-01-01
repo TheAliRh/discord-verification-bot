@@ -8,8 +8,9 @@ Simplest method: user clicks a button, they're immediately verified
 from typing import Any
 
 import discord
-from core.base import VerificationModule
+
 from core import service
+from core.base import VerificationModule
 from core.prechecks import passes_prechecks
 from core.ui_base import BaseView
 

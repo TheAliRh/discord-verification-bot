@@ -17,13 +17,14 @@ import logging
 from typing import Any
 
 import discord
-from core.base import VerificationModule
+
 from core import service
+from core.base import VerificationModule
+from core.challenge_store import check_answer, generate_code, store_challenge
+from core.email_sender import EmailNotConfigured, send_verification_email
 from core.prechecks import passes_prechecks
-from core.challenge_store import generate_code, store_challenge, check_answer
-from core.rate_limiter import try_acquire, release, get_destination_cooldown_seconds
-from core.email_sender import send_verification_email, EmailNotConfigured
-from core.ui_base import BaseView, BaseModal
+from core.rate_limiter import get_destination_cooldown_seconds, release, try_acquire
+from core.ui_base import BaseModal, BaseView
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +60,7 @@ class EnterEmailCodeModal(BaseModal, title="Enter the code we emailed you"):
         if passed:
             await service.grant_verified(interaction, self.settings)
         else:
-            await service.deny_verified(
-                interaction, self.settings, reason or "Incorrect answer."
-            )
+            await service.deny_verified(interaction, self.settings, reason or "Incorrect answer.")
 
 
 class EnterEmailCodeButton(discord.ui.Button[Any]):

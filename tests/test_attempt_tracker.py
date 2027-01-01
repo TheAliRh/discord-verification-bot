@@ -1,9 +1,10 @@
 import time
+
 from core.attempt_tracker import (
-    record_failed_attempt,
     get_failed_attempts,
-    lock_out,
     is_locked_out,
+    lock_out,
+    record_failed_attempt,
     reset_attempts,
 )
 

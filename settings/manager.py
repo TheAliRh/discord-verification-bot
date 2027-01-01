@@ -17,12 +17,13 @@ are kept as-is even after this rename, since changing them would require a
 data migration for anyone who already has a populated bot.db.
 """
 
-import json
 import copy
+import json
 import logging
-from typing import Any
-import aiosqlite
 from pathlib import Path
+from typing import Any
+
+import aiosqlite
 
 from .defaults import DEFAULT_SETTINGS
 
@@ -79,9 +80,7 @@ class SettingsManager:
 
     def _require_db(self) -> aiosqlite.Connection:
         if self._db is None:
-            raise RuntimeError(
-                "SettingsManager.init() must be called before using this method"
-            )
+            raise RuntimeError("SettingsManager.init() must be called before using this method")
         return self._db
 
     async def init(self) -> None:
@@ -186,9 +185,7 @@ class SettingsManager:
             await db.commit()
         except Exception as e:
             logger.exception("Failed to persist settings update for guild %s", guild_id)
-            raise SettingsPersistenceError(
-                f"Could not save settings for guild {guild_id}"
-            ) from e
+            raise SettingsPersistenceError(f"Could not save settings for guild {guild_id}") from e
 
         self._cache[guild_id] = new_settings
         logger.info("Settings updated for guild %s: %s", guild_id, list(updates.keys()))
@@ -206,9 +203,7 @@ class SettingsManager:
             await db.commit()
         except Exception as e:
             logger.exception("Failed to reset settings for guild %s", guild_id)
-            raise SettingsPersistenceError(
-                f"Could not reset settings for guild {guild_id}"
-            ) from e
+            raise SettingsPersistenceError(f"Could not reset settings for guild {guild_id}") from e
 
         self._cache.pop(guild_id, None)
         logger.info("Settings reset to defaults for guild %s", guild_id)

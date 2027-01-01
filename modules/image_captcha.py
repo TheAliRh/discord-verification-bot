@@ -22,11 +22,11 @@ from typing import Any
 import discord
 from PIL import Image, ImageDraw, ImageFont
 
-from core.base import VerificationModule
 from core import service
+from core.base import VerificationModule
+from core.challenge_store import check_answer, generate_code, store_challenge
 from core.prechecks import passes_prechecks
-from core.challenge_store import generate_code, store_challenge, check_answer
-from core.ui_base import BaseView, BaseModal
+from core.ui_base import BaseModal, BaseView
 
 FONT_PATH = Path(__file__).parent.parent / "assets" / "fonts" / "DejaVuSans-Bold.ttf"
 _IMAGE_SIZE = (220, 90)
@@ -114,9 +114,7 @@ class ImageCaptchaModal(BaseModal, title="Enter the code from the image"):
         if passed:
             await service.grant_verified(interaction, self.settings)
         else:
-            await service.deny_verified(
-                interaction, self.settings, reason or "Incorrect answer."
-            )
+            await service.deny_verified(interaction, self.settings, reason or "Incorrect answer.")
 
 
 class EnterCodeButton(discord.ui.Button[Any]):
@@ -165,9 +163,7 @@ class ImageCaptchaButton(discord.ui.Button[Any]):
             captcha_settings.get("length", 6),
             captcha_settings.get("type", "alphanumeric"),
         )
-        store_challenge(
-            interaction.guild_id, interaction.user.id, "image_captcha", code
-        )
+        store_challenge(interaction.guild_id, interaction.user.id, "image_captcha", code)
 
         image_buffer = render_captcha_image(code)
         file = discord.File(image_buffer, filename="captcha.png")

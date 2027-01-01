@@ -1,5 +1,5 @@
 from core.role_validation import validate_assignable_role
-from tests.conftest import FakeRole, FakeGuild
+from tests.conftest import FakeGuild, FakeRole
 
 
 def test_normal_role_below_bot_is_accepted():
@@ -55,9 +55,7 @@ def test_role_at_or_above_bots_top_role_is_rejected():
 def test_managed_role_rejected_even_if_hierarchy_and_permission_are_fine():
     """Managed status must be checked independently - being below the bot's role doesn't make it assignable."""
     guild = FakeGuild()  # bot has manage_roles and a very high top_role
-    managed_role = FakeRole(
-        1, managed=True
-    )  # well below the bot's role, but still managed
+    managed_role = FakeRole(1, managed=True)  # well below the bot's role, but still managed
     reason = validate_assignable_role(guild, managed_role)
     assert reason is not None
     assert "managed by an integration" in reason

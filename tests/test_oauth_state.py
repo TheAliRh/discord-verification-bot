@@ -1,4 +1,4 @@
-from core.oauth_state import create_state, consume_state
+from core.oauth_state import consume_state, create_state
 
 
 def test_create_and_consume_round_trip():

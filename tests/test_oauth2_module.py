@@ -1,10 +1,10 @@
+from core.oauth_state import consume_state
 from modules.oauth2_verification import (
-    OAuth2VerifyButton,
     ContinueWithDiscordView,
     OAuth2VerificationView,
+    OAuth2VerifyButton,
 )
-from core.oauth_state import consume_state
-from tests.conftest import FakeMember, FakeInteraction
+from tests.conftest import FakeInteraction, FakeMember
 
 
 async def test_click_not_configured_gives_clear_message(monkeypatch):
@@ -51,7 +51,7 @@ async def test_click_configured_creates_state_and_sends_link(monkeypatch):
     assert "client_id=my-client-id" in link_button.url
 
     # The state embedded in the URL should be consumable and resolve to the right guild/user
-    from urllib.parse import urlparse, parse_qs
+    from urllib.parse import parse_qs, urlparse
 
     query = parse_qs(urlparse(link_button.url).query)
     state_token = query["state"][0]
@@ -77,9 +77,7 @@ async def test_click_blocked_by_precheck(monkeypatch):
 
 
 def test_continue_with_discord_view_has_link_button_with_url():
-    view = ContinueWithDiscordView(
-        authorize_url="https://discord.com/oauth2/authorize?foo=bar"
-    )
+    view = ContinueWithDiscordView(authorize_url="https://discord.com/oauth2/authorize?foo=bar")
     button = view.children[0]
     assert button.style.name == "link"
     assert button.url == "https://discord.com/oauth2/authorize?foo=bar"

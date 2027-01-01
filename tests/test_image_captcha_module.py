@@ -1,16 +1,16 @@
 import io
+
 from PIL import Image
 
 from modules.image_captcha import (
-    render_captcha_image,
+    _IMAGE_SIZE,
+    EnterCodeButton,
     ImageCaptchaButton,
     ImageCaptchaModal,
-    EnterCodeButton,
     ImageCaptchaVerificationView,
-    _IMAGE_SIZE,
+    render_captcha_image,
 )
-from tests.conftest import FakeRole, FakeMember, FakeGuild, FakeInteraction
-
+from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
 
 DEFAULT_SETTINGS = {
     "verified_role_id": 100,
@@ -85,9 +85,7 @@ async def test_correct_code_grants_verification():
     verified_role = FakeRole(100)
     guild = FakeGuild(roles=[verified_role])
     interaction = FakeInteraction(guild=guild)
-    store_challenge(
-        interaction.guild_id, interaction.user.id, "image_captcha", "XYZ987"
-    )
+    store_challenge(interaction.guild_id, interaction.user.id, "image_captcha", "XYZ987")
 
     modal = ImageCaptchaModal(settings={"verified_role_id": 100})
     modal.answer._value = "XYZ987"

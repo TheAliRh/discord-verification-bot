@@ -1,5 +1,5 @@
 from core.prechecks import passes_prechecks
-from tests.conftest import FakeMember, FakeInteraction, FakeGuild
+from tests.conftest import FakeGuild, FakeInteraction, FakeMember
 
 
 async def test_disabled_check_always_passes():
@@ -63,9 +63,7 @@ async def test_disabled_check_runs_before_lockout_and_account_age():
     interaction = FakeInteraction(user=member, guild=guild)
     lock_out(guild_id=1, user_id=1, cooldown_seconds=60)  # would also be locked out
 
-    result = await passes_prechecks(
-        interaction, {"enabled": False, "min_account_age_days": 100}
-    )
+    result = await passes_prechecks(interaction, {"enabled": False, "min_account_age_days": 100})
 
     assert result is False
     assert "turned off" in interaction.response.sent[0].lower()

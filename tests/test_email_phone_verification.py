@@ -5,7 +5,6 @@ import modules.phone_verification as phone_mod
 from core.challenge_store import check_answer
 from tests.conftest import FakeInteraction, FakeMember
 
-
 # --- Email address validation ---
 
 
@@ -181,9 +180,7 @@ async def test_phone_failed_send_does_not_rate_limit_immediate_retry():
     settings = {"method_settings": {"phone": {"length": 6, "cooldown_seconds": 60}}}
     same_user = FakeMember(user_id=77)
 
-    failing_send = AsyncMock(
-        side_effect=phone_mod.SMSSendError("Twilio rejected the number")
-    )
+    failing_send = AsyncMock(side_effect=phone_mod.SMSSendError("Twilio rejected the number"))
     with patch.object(phone_mod, "send_verification_sms", failing_send):
         modal1 = phone_mod.PhoneNumberModal(settings)
         modal1.phone_number._value = "+14155551234"
@@ -340,9 +337,7 @@ async def test_email_two_different_discord_accounts_same_destination_are_blocked
         # guild, targeting the SAME email address.
         modal2 = email_mod.EmailAddressModal(settings)
         modal2.email._value = "victim@example.com"
-        interaction2 = FakeInteraction(
-            user=FakeMember(user_id=2), guild=FakeGuild(guild_id=200)
-        )
+        interaction2 = FakeInteraction(user=FakeMember(user_id=2), guild=FakeGuild(guild_id=200))
         await modal2.on_submit(interaction2)
 
     assert send_mock.call_count == 1  # second send was blocked
@@ -408,9 +403,7 @@ async def test_email_destination_cooldown_ignores_guild_cooldown_setting(monkeyp
         # ...but the destination-level block still uses the fixed env value, not this guild's "1".
         modal2 = email_mod.EmailAddressModal(settings)
         modal2.email._value = "victim@example.com"
-        interaction2 = FakeInteraction(
-            user=FakeMember(user_id=2), guild=FakeGuild(guild_id=2)
-        )
+        interaction2 = FakeInteraction(user=FakeMember(user_id=2), guild=FakeGuild(guild_id=2))
         await modal2.on_submit(interaction2)
 
     assert send_mock.call_count == 1
@@ -435,9 +428,7 @@ async def test_phone_two_different_discord_accounts_same_number_are_blocked():
 
         modal2 = phone_mod.PhoneNumberModal(settings)
         modal2.phone_number._value = "+14155551234"  # same number, different account
-        interaction2 = FakeInteraction(
-            user=FakeMember(user_id=2), guild=FakeGuild(guild_id=200)
-        )
+        interaction2 = FakeInteraction(user=FakeMember(user_id=2), guild=FakeGuild(guild_id=200))
         await modal2.on_submit(interaction2)
 
     assert send_mock.call_count == 1
@@ -477,15 +468,11 @@ async def test_destination_limit_does_not_apply_when_send_fails():
     working_send = AsyncMock()
     with patch.object(email_mod, "send_verification_email", working_send):
         modal2 = email_mod.EmailAddressModal(settings)
-        modal2.email._value = (
-            "victim@example.com"  # same destination, different account
-        )
+        modal2.email._value = "victim@example.com"  # same destination, different account
         interaction2 = FakeInteraction(user=FakeMember(user_id=2))
         await modal2.on_submit(interaction2)
 
-    assert (
-        working_send.call_count == 1
-    )  # not blocked - the first attempt never actually sent
+    assert working_send.call_count == 1  # not blocked - the first attempt never actually sent
 
 
 # --- The actual bug being fixed: deferring before the slow external call ---
