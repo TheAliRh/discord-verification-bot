@@ -31,6 +31,21 @@ def is_configured() -> bool:
     return all([os.getenv("SMTP_HOST"), os.getenv("SMTP_USERNAME"), os.getenv("SMTP_PASSWORD")])
 
 
+def get_smtp_port() -> int:
+    """Read SMTP_PORT, raising a clear ValueError if it isn't a valid TCP port."""
+    raw_port = os.getenv("SMTP_PORT", "587")
+
+    try:
+        port = int(raw_port)
+    except ValueError:
+        raise ValueError("Invalid SMTP_PORT: must be an integer between 1 and 65535.") from None
+
+    if not 1 <= port <= 65535:
+        raise ValueError("Invalid SMTP_PORT: must be between 1 and 65535.")
+
+    return port
+
+
 async def send_verification_email(to_address: str, code: str, guild_name: str) -> None:
     if not is_configured():
         raise EmailNotConfigured("SMTP_HOST / SMTP_USERNAME / SMTP_PASSWORD are not set in .env")
@@ -38,7 +53,7 @@ async def send_verification_email(to_address: str, code: str, guild_name: str) -
     smtp_host = os.getenv("SMTP_HOST")
     smtp_username = os.getenv("SMTP_USERNAME")
     smtp_password = os.getenv("SMTP_PASSWORD")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_port = get_smtp_port()
     smtp_from_address = os.getenv("SMTP_FROM_ADDRESS", smtp_username)
 
     message = EmailMessage()
