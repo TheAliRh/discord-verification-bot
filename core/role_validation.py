@@ -41,7 +41,10 @@ def validate_assignable_role(guild: discord.Guild, role: discord.Role) -> str | 
 
     if not bot_member.guild_permissions.manage_roles:
         # Missing the permission entirely - no role position could fix this.
-        return "I don't have the **Manage Roles** permission in this server at all. Grant it to my role first."
+        return (
+            "I don't have the **Manage Roles** permission in this server at all. Grant it to my "
+            "role first."
+        )
 
     if role >= bot_member.top_role:
         # Have the permission, but this specific role sits at or above the
