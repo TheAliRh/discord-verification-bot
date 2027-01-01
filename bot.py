@@ -1,26 +1,23 @@
-import os
-from dotenv import load_dotenv
-
-# Must happen before importing any of our own modules below: core/email_sender.py,
-# core/sms_sender.py, and core/discord_oauth.py read credentials from the
-# environment as soon as they're imported (not lazily inside a function), so
-# .env has to be loaded into os.environ before those imports run - not after.
-load_dotenv()
-
 import json
 import logging
+import os
+
 import discord
 from discord import app_commands
 from discord.ext import commands
+from dotenv import load_dotenv
 
+from core import service
+from core.logging_config import setup_logging
+from core.role_validation import validate_assignable_role
+from modules import all_persistent_views, get_module
 from settings import settings_manager
-from modules import get_module, all_persistent_views
 from ui import SetupView
 from web import start_server
-from core import service
-from core.role_validation import validate_assignable_role
-from core.logging_config import setup_logging
 
+# Load .env before anything reads the environment. Our modules only read it inside
+# functions, so calling this after the imports is safe.
+load_dotenv()
 setup_logging()
 logger = logging.getLogger(__name__)
 
@@ -47,7 +44,8 @@ class VerifyBot(commands.Bot):
         except Exception:
             logger.critical(
                 "Failed to initialize the settings database (data/bot.db). "
-                "Check that the 'data/' folder exists and is writable. The bot cannot function without this.",
+                "Check that the 'data/' folder exists and is writable. The bot cannot function "
+                "without this.",
                 exc_info=True,
             )
             raise  # nothing else can work without settings - fail loudly and stop
@@ -61,9 +59,7 @@ class VerifyBot(commands.Bot):
 
         try:
             self.web_runner = await start_server(self, port=OAUTH_SERVER_PORT)
-            logger.info(
-                "OAuth2 callback server listening on port %s", OAUTH_SERVER_PORT
-            )
+            logger.info("OAuth2 callback server listening on port %s", OAUTH_SERVER_PORT)
         except OSError as e:
             logger.error(
                 "Could not start the OAuth2 callback server on port %s (%s). "
@@ -74,9 +70,7 @@ class VerifyBot(commands.Bot):
                 e,
             )
 
-        logger.info(
-            "Settings layer initialized. Persistent views registered. Commands synced."
-        )
+        logger.info("Settings layer initialized. Persistent views registered. Commands synced.")
 
 
 bot = VerifyBot(command_prefix="!", intents=intents)
@@ -146,7 +140,8 @@ async def on_member_join(member: discord.Member) -> None:
             await service.log_event(
                 member.guild,
                 guild_settings,
-                f"⚠️ Configured Unverified role {unverified_role_id} not found for new member {member}.",
+                f"⚠️ Configured Unverified role {unverified_role_id} not found for new member "
+                f"{member}.",
             )
         else:
             try:
@@ -164,13 +159,12 @@ async def on_member_join(member: discord.Member) -> None:
                 )
 
     verify_channel_id = guild_settings.get("verify_channel_id")
-    channel_mention = (
-        f"<#{verify_channel_id}>" if verify_channel_id else "the verification channel"
-    )
+    channel_mention = f"<#{verify_channel_id}>" if verify_channel_id else "the verification channel"
 
     try:
         await member.send(
-            f"Welcome to **{member.guild.name}**! Head to {channel_mention} to verify and get full access."
+            f"Welcome to **{member.guild.name}**! Head to {channel_mention} to verify and get "
+            f"full access."
         )
     except discord.Forbidden:
         logger.debug("Could not DM %s on join (DMs closed) - not an error", member)
@@ -191,9 +185,7 @@ async def on_member_join(member: discord.Member) -> None:
 verify_group = app_commands.Group(name="verify", description="Verification setup")
 
 
-@verify_group.command(
-    name="setup", description="Interactive setup wizard for verification"
-)
+@verify_group.command(name="setup", description="Interactive setup wizard for verification")
 @app_commands.guild_only()
 @app_commands.checks.has_permissions(manage_guild=True)
 async def verify_setup(interaction: discord.Interaction) -> None:
@@ -201,17 +193,13 @@ async def verify_setup(interaction: discord.Interaction) -> None:
         return  # guild_only() already enforces this; narrows the type for mypy too
     current_settings = await settings_manager.get(interaction.guild.id)
     view = SetupView(current_settings)
-    await interaction.response.send_message(
-        embed=view.build_embed(), view=view, ephemeral=True
-    )
+    await interaction.response.send_message(embed=view.build_embed(), view=view, ephemeral=True)
 
 
 bot.tree.add_command(verify_group)
 
 
-@bot.tree.command(
-    name="verify-view", description="View this server's verification settings"
-)
+@bot.tree.command(name="verify-view", description="View this server's verification settings")
 @app_commands.guild_only()
 @app_commands.checks.has_permissions(manage_guild=True)
 async def verify_view(interaction: discord.Interaction) -> None:
@@ -247,9 +235,7 @@ async def verify_set_method(
 ) -> None:
     if interaction.guild is None:
         return
-    new_settings = await settings_manager.update(
-        interaction.guild.id, {"method": method.value}
-    )
+    new_settings = await settings_manager.update(interaction.guild.id, {"method": method.value})
     await interaction.response.send_message(
         f"Verification method set to **{new_settings['method']}**.", ephemeral=True
     )
@@ -267,15 +253,11 @@ async def verify_set_role(interaction: discord.Interaction, role: discord.Role) 
 
     rejection_reason = validate_assignable_role(interaction.guild, role)
     if rejection_reason is not None:
-        await interaction.response.send_message(
-            f"⚠️ {rejection_reason}", ephemeral=True
-        )
+        await interaction.response.send_message(f"⚠️ {rejection_reason}", ephemeral=True)
         return
 
     await settings_manager.update(interaction.guild.id, {"verified_role_id": role.id})
-    await interaction.response.send_message(
-        f"Verified role set to {role.mention}.", ephemeral=True
-    )
+    await interaction.response.send_message(f"Verified role set to {role.mention}.", ephemeral=True)
 
 
 @bot.tree.command(
@@ -284,17 +266,13 @@ async def verify_set_role(interaction: discord.Interaction, role: discord.Role) 
 )
 @app_commands.guild_only()
 @app_commands.checks.has_permissions(manage_guild=True)
-async def verify_set_unverified_role(
-    interaction: discord.Interaction, role: discord.Role
-) -> None:
+async def verify_set_unverified_role(interaction: discord.Interaction, role: discord.Role) -> None:
     if interaction.guild is None:
         return
 
     rejection_reason = validate_assignable_role(interaction.guild, role)
     if rejection_reason is not None:
-        await interaction.response.send_message(
-            f"⚠️ {rejection_reason}", ephemeral=True
-        )
+        await interaction.response.send_message(f"⚠️ {rejection_reason}", ephemeral=True)
         return
 
     await settings_manager.update(interaction.guild.id, {"unverified_role_id": role.id})
@@ -318,9 +296,7 @@ async def verify_set_channel(
     if interaction.guild is None:
         return
 
-    await settings_manager.update(
-        interaction.guild.id, {"verify_channel_id": channel.id}
-    )
+    await settings_manager.update(interaction.guild.id, {"verify_channel_id": channel.id})
     await interaction.response.send_message(
         f"Verification channel set to {channel.mention}.", ephemeral=True
     )
@@ -367,13 +343,16 @@ async def verify_toggle(interaction: discord.Interaction, enabled: bool) -> None
 
     if enabled:
         await interaction.response.send_message(
-            "Verification turned **on**. New joins will be gated, and the Verify button will work again.",
+            "Verification turned **on**. New joins will be gated, and the Verify button will work "
+            "again.",
             ephemeral=True,
         )
     else:
         await interaction.response.send_message(
-            "Verification turned **off**. New members won't be gated, and clicking Verify will be rejected "
-            "until this is turned back on. Any already-posted Verify button will start showing that message too.",
+            "Verification turned **off**. New members won't be gated, and clicking Verify will be "
+            "rejected "
+            "until this is turned back on. Any already-posted Verify button will start showing "
+            "that message too.",
             ephemeral=True,
         )
 
@@ -482,9 +461,7 @@ async def verify_reset(interaction: discord.Interaction) -> None:
 
 if __name__ == "__main__":
     if not TOKEN:
-        raise SystemExit(
-            "DISCORD_TOKEN not set. Copy .env.example to .env and fill it in."
-        )
+        raise SystemExit("DISCORD_TOKEN not set. Copy .env.example to .env and fill it in.")
     # log_handler=None: our own setup_logging() already configured the root
     # logger (console + rotating file). Without this, discord.py adds its
     # own separate console handler and every log line prints twice.
