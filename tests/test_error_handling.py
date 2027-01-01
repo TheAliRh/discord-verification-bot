@@ -135,7 +135,9 @@ async def test_update_raises_persistence_error_on_db_write_failure(
 
 
 async def test_update_failure_does_not_corrupt_the_cache(settings_manager_instance, monkeypatch):
-    """A failed write must not update the in-memory cache - that would make it LOOK saved when it wasn't."""
+    """A failed write must not update the in-memory cache - that would make it LOOK saved when it
+    wasn't.
+    """
     from settings.manager import SettingsPersistenceError
 
     await settings_manager_instance.update(1, {"method": "email"})  # succeeds normally first
