@@ -35,3 +35,24 @@ async def test_sms_configured_when_all_vars_set(monkeypatch):
     monkeypatch.setenv("TWILIO_AUTH_TOKEN", "token")
     monkeypatch.setenv("TWILIO_FROM_NUMBER", "+15005550006")
     assert sms_sender.is_configured() is True
+
+
+def test_smtp_port_defaults_to_587_when_missing(monkeypatch):
+    monkeypatch.delenv("SMTP_PORT", raising=False)
+
+    assert email_sender.get_smtp_port() == 587
+
+
+@pytest.mark.parametrize("raw_port, expected", [("587", 587), ("465", 465)])
+def test_valid_smtp_port_is_accepted(monkeypatch, raw_port, expected):
+    monkeypatch.setenv("SMTP_PORT", raw_port)
+
+    assert email_sender.get_smtp_port() == expected
+
+
+@pytest.mark.parametrize("raw_port", ["abc", "0", "65536"])
+def test_invalid_smtp_port_raises_clear_error(monkeypatch, raw_port):
+    monkeypatch.setenv("SMTP_PORT", raw_port)
+
+    with pytest.raises(ValueError, match="Invalid SMTP_PORT"):
+        email_sender.get_smtp_port()
