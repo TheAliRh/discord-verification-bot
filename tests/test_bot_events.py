@@ -416,7 +416,8 @@ async def test_verify_set_channel_persists_the_channel(bot_module):
     assert "777" in interaction.response.sent[0] or channel.mention in interaction.response.sent[0]
 
 
-# --- /verify-set-role and /verify-set-unverified-role: previously had NO direct test coverage at all ---
+# --- /verify-set-role and /verify-set-unverified-role: previously had NO direct test coverage at
+# all ---
 
 
 async def test_verify_set_role_accepts_a_normal_role(bot_module):
