@@ -96,6 +96,22 @@ async def test_on_member_join_missing_configured_role_does_not_crash(bot_module)
     assert len(member.dms_sent) == 1  # DM still attempted despite the role issue
 
 
+async def test_on_member_join_role_assignment_forbidden_does_not_crash(bot_module):
+    unverified_role = FakeRole(500)
+    guild = FakeGuild(guild_id=1006, roles=[unverified_role])
+    await bot_module.settings_manager.init()
+    await bot_module.settings_manager.update(1006, {"unverified_role_id": 500})
+
+    member = FakeMember(user_id=6)
+    member.guild = guild
+    member.add_roles_forbidden = True
+
+    await bot_module.bot.on_member_join(member)  # should not raise
+
+    assert member.added_roles == []
+    assert len(member.dms_sent) == 1  # welcome DM still attempted
+
+
 async def test_on_member_join_disabled_skips_everything(bot_module):
     unverified_role = FakeRole(500)
     guild = FakeGuild(guild_id=1005, roles=[unverified_role])
