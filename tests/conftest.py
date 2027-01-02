@@ -8,6 +8,7 @@ get_role, response.send_message, etc.) without needing network access or
 a real bot token, which this sandbox/CI environment doesn't have anyway.
 """
 
+import socket
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -185,6 +186,27 @@ class FakeInteraction:
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def silent_server():
+    """Port of a local server that never replies.
+
+    The OS completes the TCP handshake for a listening socket even though nothing
+    ever accepts it, so the client connects and then waits.
+    """
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        sock.listen()
+        yield sock.getsockname()[1]
+
+
+@pytest.fixture
+def closed_port():
+    """A local port with nothing listening on it, so connections are refused."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
 
 
 @pytest.fixture
