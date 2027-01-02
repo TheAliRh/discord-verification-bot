@@ -1,3 +1,4 @@
+import time
 from unittest.mock import AsyncMock, patch
 
 import aiohttp
@@ -5,6 +6,7 @@ import pytest
 from aiohttp import web
 
 import web.server as server_module
+from core import oauth_state
 from core.oauth_state import create_state
 from tests.conftest import FakeGuild, FakeMember, FakeRole
 
@@ -141,3 +143,89 @@ async def test_replaying_consumed_state_is_rejected(running_server):
                 f"{base_url}/oauth/callback?code=real-code&state={state}"
             ) as resp:
                 assert resp.status == 400
+
+
+# --- Regression matrix: nothing but a valid, fresh, matching authorization grants a role ---
+
+
+@pytest.fixture
+def discord_identity(monkeypatch):
+    """Stand in for Discord: every authorization belongs to user 888."""
+    exchange = AsyncMock(return_value="fake-token")
+    monkeypatch.setattr(server_module, "exchange_code_for_token", exchange)
+    monkeypatch.setattr(server_module, "fetch_discord_user", AsyncMock(return_value={"id": "888"}))
+    return exchange
+
+
+async def call_callback(base_url, **params):
+    async with aiohttp.ClientSession() as client:
+        async with client.get(f"{base_url}/oauth/callback", params=params) as resp:
+            return resp.status, await resp.text()
+
+
+@pytest.mark.parametrize("missing", ["code", "state"])
+async def test_missing_single_parameter_is_rejected(running_server, discord_identity, missing):
+    base_url, member = running_server
+    params = {"code": "abc", "state": create_state(guild_id=777, user_id=888)}
+    del params[missing]
+
+    status, text = await call_callback(base_url, **params)
+
+    assert status == 400
+    assert "Missing code or state" in text
+    assert member.added_roles == []
+    discord_identity.assert_not_awaited()
+
+
+async def test_expired_state_is_rejected(running_server, discord_identity, monkeypatch):
+    base_url, member = running_server
+    state = create_state(guild_id=777, user_id=888)
+    later = time.time() + oauth_state._TTL_SECONDS + 1
+    monkeypatch.setattr(oauth_state.time, "time", lambda: later)
+
+    status, text = await call_callback(base_url, code="abc", state=state)
+
+    assert status == 400
+    assert "Link expired" in text
+    assert member.added_roles == []
+    discord_identity.assert_not_awaited()
+
+
+async def test_reused_state_cannot_grant_the_role_twice(running_server, discord_identity):
+    base_url, member = running_server
+    state = create_state(guild_id=777, user_id=888)
+
+    first_status, _ = await call_callback(base_url, code="abc", state=state)
+    second_status, _ = await call_callback(base_url, code="abc", state=state)
+
+    assert (first_status, second_status) == (200, 400)
+    assert member.added_roles == [555]
+    discord_identity.assert_awaited_once()
+
+
+async def test_role_permission_failure_returns_controlled_error(running_server, discord_identity):
+    base_url, member = running_server
+    member.add_roles_forbidden = True
+    state = create_state(guild_id=777, user_id=888)
+
+    status, text = await call_callback(base_url, code="abc", state=state)
+
+    assert status == 400
+    assert "Verification failed" in text
+    assert member.added_roles == []
+
+
+async def test_unexpected_role_grant_error_returns_500_without_details(
+    running_server, discord_identity, monkeypatch
+):
+    base_url, member = running_server
+    grant = AsyncMock(side_effect=RuntimeError("internal detail"))
+    monkeypatch.setattr(server_module.service, "grant_verified_by_id", grant)
+    state = create_state(guild_id=777, user_id=888)
+
+    status, text = await call_callback(base_url, code="abc", state=state)
+
+    assert status == 500
+    assert "contact a server admin" in text
+    assert "internal detail" not in text
+    assert member.added_roles == []
