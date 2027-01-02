@@ -1,3 +1,5 @@
+from unittest.mock import AsyncMock, Mock
+
 from core import service
 from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
 
@@ -174,6 +176,25 @@ async def test_grant_verified_by_id_member_not_found():
     )
     assert ok is False
     assert "Could not find you" in message
+
+
+async def test_grant_verified_by_id_fetches_uncached_member():
+    """A member missing from the cache is fetched from Discord and still gets verified."""
+    member = FakeMember(user_id=1)
+    guild = FakeGuild(guild_id=999, roles=[FakeRole(100)], member=None)  # cache miss
+    guild.fetch_member = AsyncMock(return_value=member)
+    bot = Mock()
+    bot.get_guild.return_value = guild
+
+    ok, message = await service.grant_verified_by_id(
+        bot, guild_id=999, user_id=1, settings={"verified_role_id": 100}
+    )
+
+    bot.get_guild.assert_called_once_with(999)
+    guild.fetch_member.assert_awaited_once_with(1)
+    assert member.added_roles == [100]
+    assert ok is True
+    assert "You're verified" in message
 
 
 async def test_deny_verified_sends_message_and_logs():
