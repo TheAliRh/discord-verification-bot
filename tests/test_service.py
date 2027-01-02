@@ -1,7 +1,15 @@
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
+
+import discord
 
 from core import service
-from tests.conftest import FakeGuild, FakeInteraction, FakeMember, FakeRole
+from tests.conftest import (
+    FakeGuild,
+    FakeHTTPResponse,
+    FakeInteraction,
+    FakeMember,
+    FakeRole,
+)
 
 
 async def test_grant_verified_success_swaps_roles():
@@ -195,6 +203,25 @@ async def test_grant_verified_by_id_fetches_uncached_member():
     assert member.added_roles == [100]
     assert ok is True
     assert "You're verified" in message
+
+
+async def test_grant_verified_by_id_fetch_forbidden():
+    guild = FakeGuild(guild_id=999, roles=[FakeRole(100)], member=None)  # cache miss
+    guild.fetch_member = AsyncMock(
+        side_effect=discord.Forbidden(response=FakeHTTPResponse(), message="Missing Access")
+    )
+    bot = Mock()
+    bot.get_guild.return_value = guild
+
+    with patch.object(service, "_assign_verified_role") as assign_role:
+        ok, message = await service.grant_verified_by_id(
+            bot, guild_id=999, user_id=1, settings={"verified_role_id": 100}
+        )
+
+    guild.fetch_member.assert_awaited_once_with(1)
+    assign_role.assert_not_called()
+    assert ok is False
+    assert "don't have permission" in message
 
 
 async def test_deny_verified_sends_message_and_logs():
