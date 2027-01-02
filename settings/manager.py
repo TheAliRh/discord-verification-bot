@@ -99,8 +99,10 @@ class SettingsManager:
         logger.info("Settings database ready at %s", DB_PATH)
 
     async def close(self) -> None:
-        if self._db:
-            await self._db.close()
+        if self._db is not None:
+            db = self._db
+            self._db = None
+            await db.close()
             logger.debug("Settings database connection closed")
 
     async def get(self, guild_id: int) -> dict[str, Any]:
