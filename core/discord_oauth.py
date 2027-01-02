@@ -19,10 +19,16 @@ import aiohttp
 _AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
 _TOKEN_URL = "https://discord.com/api/oauth2/token"
 _USER_URL = "https://discord.com/api/users/@me"
+# Limit for each whole request. aiohttp's own default is 5 minutes.
+_TIMEOUT_SECONDS: float = 10
 
 
 class OAuthNotConfigured(Exception):
     """Raised when DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET are missing from .env."""
+
+
+class OAuthRequestError(Exception):
+    """Raised when Discord can't be reached, times out, or returns an HTTP error."""
 
 
 def is_configured() -> bool:
@@ -56,17 +62,27 @@ async def exchange_code_for_token(code: str) -> str:
     }
     headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
-    async with aiohttp.ClientSession() as session:
-        async with session.post(_TOKEN_URL, data=data, headers=headers) as resp:
-            resp.raise_for_status()
-            payload: dict[str, Any] = await resp.json()
-            return str(payload["access_token"])
+    timeout = aiohttp.ClientTimeout(total=_TIMEOUT_SECONDS)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(_TOKEN_URL, data=data, headers=headers) as resp:
+                resp.raise_for_status()
+                payload: dict[str, Any] = await resp.json()
+                return str(payload["access_token"])
+    except (aiohttp.ClientError, TimeoutError) as exc:
+        raise OAuthRequestError(f"Token exchange failed ({type(exc).__name__})") from exc
 
 
 async def fetch_discord_user(access_token: str) -> dict[str, Any]:
     headers = {"Authorization": f"Bearer {access_token}"}
-    async with aiohttp.ClientSession() as session:
-        async with session.get(_USER_URL, headers=headers) as resp:
-            resp.raise_for_status()
-            data: dict[str, Any] = await resp.json()
-            return data
+    timeout = aiohttp.ClientTimeout(total=_TIMEOUT_SECONDS)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(_USER_URL, headers=headers) as resp:
+                resp.raise_for_status()
+                data: dict[str, Any] = await resp.json()
+                return data
+    except (aiohttp.ClientError, TimeoutError) as exc:
+        raise OAuthRequestError(f"User lookup failed ({type(exc).__name__})") from exc
