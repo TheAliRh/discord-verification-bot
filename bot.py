@@ -90,6 +90,18 @@ class VerifyBot(commands.Bot):
 
         logger.info("Settings layer initialized. Persistent views registered. Commands synced.")
 
+    async def close(self) -> None:
+        try:
+            if hasattr(self, "web_runner"):
+                await self.web_runner.cleanup()
+                logger.info("OAuth2 callback server stopped.")
+        finally:
+            try:
+                await settings_manager.close()
+                logger.info("Settings database closed.")
+            finally:
+                await super().close()
+
 
 bot = VerifyBot(command_prefix="!", intents=intents)
 
