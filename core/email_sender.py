@@ -22,9 +22,17 @@ from email.message import EmailMessage
 
 import aiosmtplib
 
+# Applies to each step of the SMTP conversation (connect, TLS, login, send),
+# not to the send as a whole. Without it, aiosmtplib waits 60 seconds per step.
+_SMTP_TIMEOUT_SECONDS: float = 10
+
 
 class EmailNotConfigured(Exception):
     """Raised when SMTP credentials are missing from .env."""
+
+
+class EmailSendError(Exception):
+    """Raised when the SMTP server can't be reached, times out, or rejects the email."""
 
 
 def is_configured() -> bool:
@@ -65,11 +73,15 @@ async def send_verification_email(to_address: str, code: str, guild_name: str) -
         "This code expires in 5 minutes. If you didn't request this, you can ignore this email."
     )
 
-    await aiosmtplib.send(
-        message,
-        hostname=smtp_host,
-        port=smtp_port,
-        username=smtp_username,
-        password=smtp_password,
-        start_tls=True,
-    )
+    try:
+        await aiosmtplib.send(
+            message,
+            hostname=smtp_host,
+            port=smtp_port,
+            username=smtp_username,
+            password=smtp_password,
+            start_tls=True,
+            timeout=_SMTP_TIMEOUT_SECONDS,
+        )
+    except (aiosmtplib.SMTPException, OSError) as exc:  # OSError includes TimeoutError
+        raise EmailSendError(f"Could not send email ({type(exc).__name__})") from exc
