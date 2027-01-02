@@ -365,6 +365,42 @@ async def test_verify_post_does_not_crash_on_invalid_stored_method(bot_module):
     assert "Button" in embed.footer.text  # fell back to Button's display name
 
 
+async def test_verify_post_handles_missing_channel_send_permission(bot_module, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from tests.conftest import FakeGuild, FakeHTTPResponse, FakeRole
+
+    channel = _FakeChannel(channel_id=555)
+    channel.send = AsyncMock(
+        side_effect=discord.Forbidden(
+            response=FakeHTTPResponse(),
+            message="Missing Permissions",
+        )
+    )
+
+    guild = FakeGuild(guild_id=11, roles=[FakeRole(100)])
+    guild.get_channel = lambda cid: channel if cid == 555 else None
+
+    await bot_module.settings_manager.init()
+    await bot_module.settings_manager.update(
+        11,
+        {
+            "verified_role_id": 100,
+            "verify_channel_id": 555,
+            "method": "button",
+        },
+    )
+
+    interaction = _make_command_interaction(guild, channel)
+
+    await bot_module.verify_post.callback(interaction)
+
+    channel.send.assert_awaited_once()
+    assert "don't have permission to post" in interaction.response.sent[0]
+    assert "555" in interaction.response.sent[0]
+    assert "Verification message posted" not in interaction.response.sent[0]
+
+
 async def test_verify_post_refuses_when_verification_disabled(bot_module):
     from tests.conftest import FakeGuild, FakeRole
 
