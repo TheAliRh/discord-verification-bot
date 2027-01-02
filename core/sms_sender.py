@@ -20,6 +20,8 @@ import os
 import aiohttp
 
 _TWILIO_API_URL = "https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
+# Limit for the whole request. aiohttp's own default is 5 minutes.
+_TIMEOUT_SECONDS: float = 10
 
 
 class SMSNotConfigured(Exception):
@@ -28,6 +30,14 @@ class SMSNotConfigured(Exception):
 
 class SMSSendError(Exception):
     """Raised when Twilio's API rejects the request (bad number, insufficient funds, etc.)."""
+
+
+class SMSConnectionError(Exception):
+    """Raised when Twilio can't be reached or doesn't answer in time.
+
+    Deliberately not a subclass of SMSSendError: that one tells the user to
+    check their number, which would be misleading for a network problem.
+    """
 
 
 def is_configured() -> bool:
@@ -61,8 +71,13 @@ async def send_verification_sms(to_number: str, code: str, guild_name: str) -> N
     }
     auth = aiohttp.BasicAuth(account_sid, auth_token)
 
-    async with aiohttp.ClientSession() as session:
-        async with session.post(url, data=body, auth=auth) as response:
-            if response.status >= 300:
-                error_text = await response.text()
-                raise SMSSendError(f"Twilio returned {response.status}: {error_text}")
+    timeout = aiohttp.ClientTimeout(total=_TIMEOUT_SECONDS)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(url, data=body, auth=auth) as response:
+                if response.status >= 300:
+                    error_text = await response.text()
+                    raise SMSSendError(f"Twilio returned {response.status}: {error_text}")
+    except (aiohttp.ClientError, TimeoutError) as exc:
+        raise SMSConnectionError(f"Could not reach Twilio ({type(exc).__name__})") from exc
