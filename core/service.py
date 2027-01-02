@@ -182,6 +182,16 @@ async def grant_verified_by_id(
             member = await guild.fetch_member(user_id)
         except discord.NotFound:
             return False, "Could not find you as a member of that server."
+        except discord.Forbidden:
+            logger.warning(
+                "Missing permission to fetch member %s in guild %s",
+                user_id,
+                guild_id,
+            )
+            return False, (
+                "I don't have permission to retrieve your server membership. "
+                "Please contact a server admin."
+            )
 
     return await _assign_verified_role(guild, member, settings)
 
