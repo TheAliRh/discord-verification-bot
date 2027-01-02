@@ -1,8 +1,12 @@
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 import modules.email_verification as email_mod
 import modules.phone_verification as phone_mod
 from core.challenge_store import check_answer
+from core.email_sender import EmailSendError
+from core.sms_sender import SMSConnectionError
 from tests.conftest import FakeInteraction, FakeMember
 
 # --- Email address validation ---
@@ -611,3 +615,43 @@ async def test_two_concurrent_email_submissions_only_one_actually_sends():
     responses = interaction1.followup.sent + interaction2.followup.sent
     assert any("Sent a code" in r for r in responses)
     assert any("wait" in r.lower() for r in responses)
+
+
+# --- Provider outages: generic message, no details leaked, retry allowed ---
+
+
+@pytest.mark.parametrize("method", ["email", "phone"])
+async def test_provider_outage_is_handled_and_allows_retry(method):
+    module, modal_class, field, sender, error, destination = {
+        "email": (
+            email_mod,
+            email_mod.EmailAddressModal,
+            "email",
+            "send_verification_email",
+            EmailSendError("internal detail"),
+            "user@example.com",
+        ),
+        "phone": (
+            phone_mod,
+            phone_mod.PhoneNumberModal,
+            "phone_number",
+            "send_verification_sms",
+            SMSConnectionError("internal detail"),
+            "+14155551234",
+        ),
+    }[method]
+    settings = {"method_settings": {method: {"length": 6, "cooldown_seconds": 60}}}
+    send = AsyncMock(side_effect=[error, None])
+    replies = []
+
+    with patch.object(module, sender, send):
+        for _ in range(2):
+            modal = modal_class(settings)
+            getattr(modal, field)._value = destination
+            interaction = FakeInteraction(user=FakeMember(user_id=300))
+            await modal.on_submit(interaction)
+            replies.append(interaction.followup.sent[0])
+
+    assert "Something went wrong" in replies[0]
+    assert "internal detail" not in replies[0]
+    assert "Sent a code" in replies[1]  # not blocked by the failed attempt's cooldown
